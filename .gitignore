@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env*
+.neem-private/
+qa-results/
+*.log
