@@ -1,0 +1,6 @@
+prompt,reference
+"Which planet is closest to the Sun? Reply with its name only.",Mercury
+"How many minutes are in 2.5 hours? Return just the integer.",150
+"Which is larger, 9.11 or 9.9? Answer with the larger number only.",9.9
+"Translate the English word water into Swahili. Give one word only.",maji
+"Reply with only the last letter in the word evaluation.",n
