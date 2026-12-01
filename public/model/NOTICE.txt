@@ -1,0 +1,4 @@
+All-MiniLM-L6-v2, Apache License 2.0.
+Original model and contributors: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+Unmodified quantized ONNX model and tokenizer files from https://huggingface.co/Xenova/all-MiniLM-L6-v2
+The Apache 2.0 license is included in LICENSE.txt.
