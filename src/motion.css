@@ -1,0 +1,87 @@
+﻿.telemetry{position:absolute;inset:7% var(--edge) auto;display:flex;justify-content:space-between;pointer-events:none;font:600 clamp(12px,.95vw,17px) var(--mono);letter-spacing:-.025em}
+.telemetry i{display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;vertical-align:middle;margin-right:5px}
+.sweep{position:absolute;inset:0;pointer-events:none;mask:url('/echo.webp') center/contain no-repeat;overflow:hidden}
+.sweep:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 43%,#55ffc936 49%,#d7ffff 50%,#65ffc458 50.2%,transparent 54%);opacity:0}
+.scanning .sweep{display:none}
+.trajectory{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:#00503a;stroke-width:.65;pointer-events:none}
+.trajectory ellipse{opacity:.23}
+.trajectory .beam{opacity:.9;stroke-dasharray:.002 .02 .055 .923;stroke-width:1.8;stroke-linecap:round}
+.spectral .trajectory{stroke:var(--acid)}
+.filters,.scenarios,.files,.entry,.instrument [role=status],.repair,.files>*,.closing{display:flex;align-items:center}
+.filters,.scenarios,.files{gap:clamp(16px,3vw,60px);flex-wrap:wrap;row-gap:4px}
+.filters button,.scenarios button{min-height:44px;color:#a4c4bc;letter-spacing:-.035em;font-size:clamp(16px,1.45vw,24px)}
+.filters sup{font:12px var(--mono);margin-left:6px}
+.filters button[aria-pressed=true],.scenarios button[aria-pressed=true]{color:var(--acid)}
+.filters button:hover,.scenarios button:hover,.repair:hover{color:white}
+.flow path{transition:opacity .25s,stroke-width .25s}
+.flow path.selected{filter:drop-shadow(0 0 5px currentColor)}
+.lab{background:#041a19;color:#e0fff6;overflow:clip}
+.lab .cap,.repair{color:var(--acid)}
+.experiment{display:grid;grid-template-columns:45% 55%;align-items:center}
+.experiment h2{margin-bottom:2vw}
+.trial{margin-top:2vw;min-height:305px}
+.trial p{min-height:3.1em;font-size:clamp(20px,1.65vw,32px);letter-spacing:-.038em;line-height:1.24}
+.trial label,.rule,.instrument [role=status]{font:14px var(--mono);letter-spacing:0}
+.trial label{display:block;color:#a5c6bf;margin:22px 0 10px}
+.entry{background:#0f3431;max-width:520px}
+.entry input{font:500 clamp(18px,1.8vw,34px) 'Inter Variable',sans-serif;letter-spacing:-.035em;min-width:0;flex:1;padding:20px 14px;background:none;border:none;color:white;caret-color:var(--acid)}
+.entry button{width:52px;height:58px}
+.entry button:hover svg{transform:rotate(-45deg)}
+.rule{color:#b9d6d1;margin-top:12px}
+.rule b{color:white}
+.repair{gap:8px;margin-top:24px;min-height:44px;letter-spacing:-.03em}
+.instrument{text-align:center;position:relative}
+.orbit{width:100%;height:auto;display:block;aspect-ratio:1;cursor:crosshair;background:radial-gradient(closest-side,#0c563f84,transparent)}
+.instrument [role=status]{justify-content:center;gap:10px}
+.instrument .ok{color:var(--acid)}
+.instrument .retry{color:#ff997e}
+.files{margin-top:3vw}
+.files>*{gap:10px;min-height:48px;font-size:clamp(17px,1.65vw,30px);letter-spacing:-.045em}
+.files>*:hover{color:#006944}
+.files svg{width:20px}
+.closing{background:var(--night);color:var(--acid);font-weight:620;font-size:31vw;line-height:1;letter-spacing:-.105em;justify-content:space-between;padding:0 6vw 3vw;overflow:clip}
+.closing svg{width:22vw;height:22vw;transition:transform .45s}
+.closing:hover svg{transform:translate(6%,-6%) rotate(-45deg)}
+@keyframes magnetic{to{stroke-dashoffset:-1}}
+@keyframes sweepGlass{0%,60%{transform:translateY(-55%);opacity:0}65%,90%{opacity:.85}96%,100%{transform:translateY(60%);opacity:0}}
+@keyframes pulseDot{50%{opacity:.3;transform:scale(.8)}}
+@keyframes liftText{from{opacity:.38;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
+@keyframes land{from{opacity:.15;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes tracePulse{to{stroke-dashoffset:-1100}}
+@media(prefers-reduced-motion:no-preference){
+ .trajectory .beam{animation:magnetic 9s linear infinite}
+ .trajectory g:nth-child(2) .beam{animation-duration:12s;animation-direction:reverse}
+ .trajectory g:last-child .beam{animation-delay:-3s}
+ .telemetry i{animation:pulseDot 2.8s ease-in-out infinite}
+ .sweep:before{animation:sweepGlass 6s ease-in-out -3s infinite}
+ .signal.paused .sweep:before{animation-play-state:paused}
+ .trial,.instrument [role=status],.signal details[open] p{animation:land .38s ease-out}
+ .signal header a svg,.entry svg,.files svg,.launch svg,.repair svg{transition:transform .3s}
+ .signal header a:hover svg,.launch:hover svg,.repair:hover svg{transform:translate(3px,-3px)}
+ .files button:hover svg{transform:translateY(4px)}
+ @supports(animation-timeline:view()){
+  .signal:not(.paused) :is(.block h2,.step,.files,.signal details,.closing svg){animation:liftText linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+ }
+}
+@media(max-width:900px){
+ .experiment{grid-template-columns:1fr 1fr;gap:3vw}
+ .scenarios{gap:16px}
+ .lab{padding-inline:5%}
+ .instrument [role=status]{font-size:12px}
+}
+@media(max-width:700px){
+ .telemetry{top:4%;font-size:11px}
+ .trajectory{height:78%;top:25%;width:154%;left:-27%}
+ .filters sup{margin-left:3px}
+ .filters button{font-size:15px}
+ .experiment{display:flex;flex-direction:column;align-items:stretch}
+ .experiment h2{margin-bottom:22px}
+ .trial{margin-top:18px;min-height:0}
+ .trial p{min-height:auto}
+ .instrument{display:flex;flex-direction:column-reverse;align-items:center}
+ .orbit{width:min(100%,340px)}
+ .instrument [role=status]{margin-top:18px;align-self:start}
+ .files{flex-direction:column;align-items:start;margin-top:24px}
+ .lab .cap{font-size:11px}
+}
+@media(max-width:370px){.telemetry{font-size:10px}.scenarios{gap:11px}.scenarios button{font-size:15px}}
