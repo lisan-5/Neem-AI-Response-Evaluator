@@ -1,0 +1,62 @@
+.account{--ink:#06191a;display:grid;grid-template-columns:52% 48%;min-height:100svh;background:#f8fbf7;color:var(--ink);letter-spacing:-.025em}
+.account-panel{display:grid;grid-template-rows:auto 1fr auto;gap:48px;padding:clamp(28px,3vw,62px) 10%;min-width:0}
+.account-head,.account-foot,.account-head a,.account-foot a,.secret-label,.account-submit,.plate-caption{display:flex;justify-content:space-between;align-items:center}
+.account-head a,.account-foot a{gap:7px;font-weight:530;font-size:14px}
+.account-head a:first-child{font-size:32px;font-weight:690;letter-spacing:-.07em}
+.account-body{align-self:center;justify-self:center;width:min(100%,435px);overflow-wrap:anywhere}
+.account-body h1{font-size:clamp(40px,4.2vw,60px);line-height:1.04;font-weight:550;letter-spacing:-.073em;margin:12px 0 15px}
+.account-body p{font-size:17px;line-height:1.5;color:#43605a}
+.account-body form{display:grid;gap:24px;margin-top:38px}
+.account-body label{display:block;font-size:15px;font-weight:580}
+.account-body input{display:block;width:100%;background:white;border:1px solid #abc1b9;color:var(--ink);font-size:16px;font-weight:410;letter-spacing:-.015em;border-radius:4px;height:56px;padding:0 16px;margin-top:9px}
+.account-body input:focus{outline:2px solid #148660;outline-offset:1px}
+.account-body input::placeholder{color:#75837e}
+.secret-field{position:relative}
+.secret-field input{padding-right:52px}
+.secret-field button{position:absolute;right:0;top:0;height:100%;width:52px;display:grid;place-items:center}
+.secret-field svg{width:20px;color:#46635c}
+.account-submit{font-size:17px;font-weight:550;letter-spacing:-.03em;background:var(--ink);color:#82ffac;min-height:58px;padding:0 19px;border-radius:4px;margin-top:6px}
+.account-submit:hover{color:var(--ink);background:#63ff96}
+.account-body p[role=alert]{color:#a33320;font-size:15px;margin-top:16px}
+.account-link,.account-switch a,.secret-label a{font-size:15px;color:#05634a;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.secret-label a{font-size:14px;font-weight:500;text-decoration:none}
+.account-link{display:inline-block;margin:18px 0}
+.account-switch{margin-top:30px;font-size:15px;text-align:center}
+.account-head a:hover,.account-foot a:hover,.secret-label a:hover{text-decoration:underline;text-underline-offset:4px}
+.account-foot{color:#3b5851}
+.portrait{position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;color:#052724;background:radial-gradient(ellipse 65% 52% at 48% 48%,#48ff8b,#a5f8db 72%,#bcf9e7)}
+.account-new .portrait{background:radial-gradient(ellipse 66% 58% at 49% 50%,#0b794d,#042c28 66%,#031c1d);color:#69ffa2}
+.plate{position:absolute;width:min(100%,86svh);aspect-ratio:1;display:grid;place-items:center}
+.plate>*{position:absolute}
+.plate span{font-size:min(17vw,28svh);letter-spacing:-.09em;font-weight:590;transform:scaleX(1.09);padding-right:.085em}
+.plate img{width:66%;filter:drop-shadow(14px 24px 30px #03352942)}
+.account-new .plate img{transform:scaleX(-1)}
+.plate svg{width:114%;opacity:.48}
+.plate i{height:1px;width:110%;background:#e4ffe9;box-shadow:0 0 12px 2px #9fffab;opacity:.85;top:42%}
+.plate-caption{position:absolute;left:7%;right:7%;bottom:6%;font:600 13px 'Courier New',monospace}
+@media(prefers-reduced-motion:no-preference){
+ .plate svg{animation:rotate-plate 82s linear infinite}
+ .plate i{animation:scan-plate 8s ease-in-out infinite alternate}
+ @keyframes rotate-plate{to{transform:rotate(360deg)}}
+ @keyframes scan-plate{from{transform:translateY(-13vh)}to{transform:translateY(22vh)}}
+}
+@media(max-width:1050px){.account{grid-template-columns:45% 55%}.account-panel{padding-inline:8%}.plate span{font-size:15vw}}
+@media(max-width:760px){
+ .account{display:flex;flex-direction:column}
+ .portrait{height:clamp(130px,23svh,235px)}
+ .plate{width:100%;max-width:570px}
+ .plate span{font-size:min(32vw,186px)}
+ .plate img{width:49%;top:27%}
+ .plate svg{width:89%}
+ .plate-caption{display:none}
+ .plate i{top:53%;animation:none}
+ .account-panel{padding:24px max(6vw,20px);flex:1;gap:28px}
+ .account-body h1{margin-top:0}
+ .account-body form{gap:18px;margin-top:24px}
+ .account-switch{margin-top:22px}
+ .account-head a:first-child{font-size:26px}
+ .account-head svg{width:25px}
+ .account-foot a{font-size:13px}
+ .account-body input,.account-submit{height:50px;min-height:50px}
+}
+@media(max-height:670px) and (max-width:760px){.portrait{height:92px}.account-panel{gap:18px;padding-block:14px}}

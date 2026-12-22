@@ -12,6 +12,12 @@ A browser-based comparison of two sets of AI responses. The landing page demo us
 
 Gemini reviews are optional and transient. Each request reserves one attempt before contacting Google, including failed requests. The limits reset at midnight UTC and allow five attempts per user and 100 across the project. Local scoring works without these settings.
 
+## Account pages
+
+Use /signup and /login for email accounts. /forgot-password requests a recovery email. Supabase redirects confirmations to /confirm and recovery links to /reset-password. Keep both production URLs in the Auth redirect allowlist. Configure a custom SMTP sender before opening registration to customers outside the Supabase project team. Verify delivery to a separate inbox before launch.
+
+Run node tests/auth.mjs after building to check the account pages with simulated email responses. This does not test inbox delivery.
+
 ## Run locally
 
 Use Node.js 22.16 or later and npm. On Windows, run these commands in the project folder.

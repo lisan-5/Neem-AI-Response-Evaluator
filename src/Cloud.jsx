@@ -2,17 +2,7 @@ import React,{useEffect,useState} from 'react'
 import {CloudUpload,Cloud,Trash2} from 'lucide-react'
 import {evaluate} from './evaluation'
 
-import {projectUrl,publishableKey} from './project'
-
-const production=typeof location!=='undefined'&&location.hostname==='neem-ai.vercel.app'
-const url=import.meta.env.VITE_SUPABASE_URL||(production&&projectUrl)
-const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||(production&&publishableKey)
-export const configured=Boolean(url&&key)
-let client
-function connect(){
-  return client??=import('@supabase/supabase-js').then(({createClient})=>
-    createClient(url,key,{auth:{detectSessionInUrl:false}}))
-}
+import {configured,connect} from './accountClient'
 
 function useAccount(){
   const [account,set]=useState(null)
@@ -21,44 +11,12 @@ function useAccount(){
     let active=true,subscription
     connect().then(db=>{
       if(active)subscription=db.auth.onAuthStateChange((_,session)=>{
-        if(session&&['#history/signup','#history/login'].includes(location.hash))location.replace('#history')
         set(session?{db,user:session.user}:null)
       }).data.subscription
     }).catch(()=>set(null))
     return ()=>{active=false;subscription?.unsubscribe()}
   },[])
   return account
-}
-
-function SignIn({mode}){
-  const signup=mode==='signup'
-  const [message,set]=useState('')
-  const [busy,wait]=useState(false)
-  async function submit(event){
-    event.preventDefault()
-    const form=new FormData(event.currentTarget)
-    set('')
-    const credentials={email:form.get('email').trim(),password:form.get('password')}
-    wait(true)
-    try{
-      const {auth}=await connect()
-      const {data,error}=signup?await auth.signUp({...credentials,options:{emailRedirectTo:location.origin}}):await auth.signInWithPassword(credentials)
-      if(error)set(error.message)
-      else if(!data.session)set('Check your email to confirm your account, then sign in here.')
-    }catch{set('Unable to reach Supabase. Try again.')}
-    finally{wait(false)}
-  }
-  return <form className="neem-cloud" onSubmit={submit}>
-    <b><Cloud size={18}/> Cloud history</b>
-    <p>Save a snapshot across devices or ask Gemini about a case. Local runs stay on this device until you upload them.</p>
-    <div className="tools">
-      <label>Email<input name="email" type="email" required autoComplete="username"/></label>
-      <label>Password<input name="password" type="password" required minLength="8" autoComplete={signup?"new-password":"current-password"}/></label>
-      <button className="dark" disabled={busy}>{busy?'Please wait...':signup?'Create account':'Log in'}</button>
-      <a className="lite" href={signup?'#history/login':'#history/signup'}>{signup?'Log in':'Create account'}</a>
-    </div>
-    <small role="status">{message}</small>
-  </form>
 }
 
 function Archive({account:{db,user},restore}){
@@ -109,10 +67,10 @@ function Archive({account:{db,user},restore}){
   </section>
 }
 
-export function CloudHistory({restore,mode}){
+export function CloudHistory({restore}){
   const account=useAccount()
   if(!configured)return null
-  return account?<Archive key={account.user.id} account={account} restore={restore}/>:<SignIn key={mode} mode={mode}/>
+  return account?<Archive key={account.user.id} account={account} restore={restore}/>:<div className="neem-cloud"><b>Keep your runs across devices</b><p>Log in to open your cloud history or create a free account.</p><div className="tools"><a className="dark" href="/login">Log in</a><a className="lite" href="/signup">Create account</a></div></div>
 }
 
 export function CloudSave({run}){
@@ -120,7 +78,7 @@ export function CloudSave({run}){
   const [busy,wait]=useState(false)
   const [message,set]=useState('')
   if(!configured)return null
-  if(!account)return <a href="#history" className="lite">Sign in to save online</a>
+  if(!account)return <a href={"/login?run="+run.id} className="lite">Sign in to save online</a>
   async function save(){
     if(!window.confirm('Upload all cases and reviews to '+account.user.email+'? This replaces the previous cloud snapshot of this run.'))return
     wait(true)
@@ -156,7 +114,7 @@ export function SecondOpinion({row}){
   return <section className="neem-cloud">
     <b>Gemini second opinion</b>
     <p>Send only this prompt, reference and candidate to Google Gemini. The original score stays unchanged. Avoid sensitive data.</p>
-    {account?<button className="dark" disabled={busy} onClick={review}>{busy?'Checking answer...':'Review with Gemini'}</button>:<a className="text-link" href="#history">Sign in to review</a>}
+    {account?<button className="dark" disabled={busy} onClick={review}>{busy?'Checking answer...':'Review with Gemini'}</button>:<a className="text-link" href={"/login?run="+encodeURIComponent(location.hash.slice(1))}>Sign in to review</a>}
     {result&&<p role="status">{result.error||<><strong>{result.verdict} </strong>{result.reason}</>}</p>}
   </section>
 }

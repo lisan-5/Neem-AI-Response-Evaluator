@@ -18,6 +18,12 @@ export default defineConfig({
   plugins:[{name:'neem-waitlist',configureServer:attach,configurePreviewServer:attach},{
     name:'neem-static-home',
     apply:'build',
+    generateBundle:{order:'post',handler(_,bundle){
+      const index=bundle['index.html'].source
+      const source=index.replace(/<div id="root">[\s\S]*<\/div>/,'<div id="root"></div>')
+        .replace(/<title>.*?<\/title>/,'<title>Neem account</title><meta name="robots" content="noindex"/>')
+      this.emitFile({type:'asset',fileName:'account.html',source})
+    }},
     async transformIndexHtml(html){
       // Render once at build time so the browser can paint before JS starts.
       const server=await createServer({

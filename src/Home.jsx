@@ -142,13 +142,13 @@ export default function Home(){
       <a href="#report">Demo</a><a href="#workflow">How it works</a><a href="#checks">Scoring</a><a href="#lab">Playground</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#guide">Guide ↗</a>
     </nav>
     <button className="log-button" aria-label="Eval.log" aria-expanded={open} onClick={()=>{show(!open);toggle(false)}}>{open?<X/>:<Scan/>}<span>Eval.log</span></button>
-    <a className="login" href="#history/login">Log in</a>
-    <a className="start" href="#history/signup">Create account <ArrowUpRight/></a>
+    <a className="login" href="/login">Log in</a>
+    <a className="start" href="/signup">Create account <ArrowUpRight/></a>
     <button className="toggle" aria-label="Navigation menu" aria-expanded={menu} onClick={()=>{toggle(!menu);show(false)}}>{menu?<X/>:<Menu/>}</button>
    </header>
    {open&&<Console index={index} select={select}/>}
    <main onClick={close}><Specimen paused={paused} onPause={()=>pause(!paused)}/><Report index={index} select={select}/><Guide paused={paused}/></main>
    <a className="closing" href="#top" aria-label="Back to top">Neem<ArrowUpRight strokeWidth={1.5}/></a>
-   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">Saved runs</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#history/login">Log in</a><a href="#history/signup">Create account</a></footer>
+   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">Saved runs</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a><a href="/signup">Create account</a></footer>
  </div>
 }

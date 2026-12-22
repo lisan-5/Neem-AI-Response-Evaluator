@@ -100,7 +100,7 @@ export function Pricing(){
         <p>{description}</p>
         <div className="cost"><strong>${price}</strong> / month{name==='Team'?' per team':''}</div>
         {price?<button aria-label={'Request '+name+' early access'} onClick={()=>select(name)}>Request early access <ArrowUpRight/></button>
-          :<a href="#history/signup">Create free account <ArrowUpRight/></a>}
+          :<a href="/signup">Create free account <ArrowUpRight/></a>}
         <small>{price?'Proposed price. No payment today.':'No credit card needed.'}</small>
         <h4>{includes}{price?' (planned)':''}</h4>
         <ul>{items.map(item=><li key={item}><Check size={17}/>{item}</li>)}</ul>

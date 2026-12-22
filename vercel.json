@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/login", "destination": "/account.html" },
+    { "source": "/signup", "destination": "/account.html" },
+    { "source": "/forgot-password", "destination": "/account.html" },
+    { "source": "/reset-password", "destination": "/account.html" },
+    { "source": "/confirm", "destination": "/account.html" }
+  ]
+}

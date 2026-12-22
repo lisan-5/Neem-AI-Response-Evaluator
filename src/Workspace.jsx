@@ -125,8 +125,8 @@ export default function Workspace({routeKey:key,child,url,all,runs,memory,finish
   if(run)return <Dashboard run={run} segments={segments} message={message} onReview={review} saved={!!saved[key]} onSave={onSave}/>
   const history=Object.values(all).filter(r=>r.date).sort((a,b)=>b.date-a.date)
   return <Shell view="history">
-    <h1>{child==='signup'?'Create an account':child==='login'?'Log in':'Run history'}</h1>
-    <CloudHistory restore={finish} mode={child}/>
+    <h1>Run history</h1>
+    <CloudHistory restore={finish}/>
     {key!=='history'&&<p>This run is no longer available in this browser.</p>}
     <p>Unsaved runs disappear when you reload or close the page.</p>
     {message&&<p role="alert">{message}</p>}

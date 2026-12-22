@@ -11,6 +11,7 @@ const server=createServer((req,res)=>{
   if(req.url==='/api/review')return handle(req,res)
   if(req.url==='/api/waitlist')return waitlist.handle(req,res)
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return}
+  if(/^\/(login|signup|forgot-password|reset-password|confirm)\/?$/.test(req.url.split('?')[0]))req.url='/account.html'
   assets(req,res)
 })
 server.on('close',waitlist.close)
