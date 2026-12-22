@@ -1,4 +1,6 @@
-import { defineConfig,loadEnv } from 'vite'
+import { createServer,defineConfig,loadEnv } from 'vite'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
 import { serveWaitlist } from './server/waitlist.js'
 
 function attach(server){
@@ -10,7 +12,23 @@ function attach(server){
 // Include the lazy worker imports up front so the first AI run does not
 // invalidate the dev server's dependency cache and reload the user's form.
 export default defineConfig({
-  plugins:[{name:'neem-waitlist',configureServer:attach,configurePreviewServer:attach}],
+  plugins:[{name:'neem-waitlist',configureServer:attach,configurePreviewServer:attach},{
+    name:'neem-static-home',
+    apply:'build',
+    async transformIndexHtml(html){
+      // Render once at build time so the browser can paint before JS starts.
+      const server=await createServer({
+        configFile:false,appType:'custom',
+        server:{middlewareMode:true,hmr:false,watch:null},
+        optimizeDeps:{noDiscovery:true,include:[]}
+      })
+      try{
+        const {default:Home}=await server.ssrLoadModule('/src/Home.jsx')
+        const markup=renderToString(createElement(Home))
+        return html.replace('<div id="root"></div>',()=>'<div id="root">'+markup+'</div>')
+      }finally{await server.close()}
+    }
+  }],
   server:{
     fs:{deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/.neem-private/**','**/*.sqlite*']},
     watch:{ignored:['**/.neem-private/**']}

@@ -4,7 +4,7 @@ import {useDust} from './useDust'
 
 export {Mark as Logo} from './ui'
 
-function Currents(){
+const Currents=React.memo(function Currents(){
  return <svg className="currents" viewBox="0 0 1200 750" preserveAspectRatio="none" fill="none" aria-hidden="true">
    {[0,1].map(side=><g key={side} transform={side?'translate(1200 750) rotate(180)':undefined}>
     {Array.from({length:32},(_,i)=>
@@ -12,13 +12,14 @@ function Currents(){
     )}
    </g>)}
  </svg>
-}
+})
 
 export function Specimen({paused,onPause}){
  const [scan,set]=useState(false)
  const stage=useRef(null)
  useDust(stage,scan,paused)
  function inspect(e){
+   if(scan||paused||e.pointerType!=='mouse')return
    stage.current.style.setProperty('--x',e.nativeEvent.offsetX+'px')
    stage.current.style.setProperty('--y',e.nativeEvent.offsetY+'px')
  }
@@ -39,10 +40,10 @@ export function Specimen({paused,onPause}){
     </svg>
    </h1>
    <div ref={stage} className={'specimen'+(scan?' scanning':'')} onPointerMove={inspect}>
-     <img src="/echo.webp" alt="Echo, twin profiles in emerald glass with a neem sprig at the temple" width="982" height="1086" fetchPriority="high"/>
+     <img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 72vw, 35vw" alt="Echo, twin profiles in emerald glass with a neem sprig at the temple" width="982" height="1086" fetchPriority="high"/>
      <div className="sweep" aria-hidden="true"/>
      <div className="negative" aria-hidden="true"/>
-     <canvas aria-hidden="true" width="1280" height="1416"/>
+     <canvas aria-hidden="true" width="1" height="1"/>
    </div>
   </div>
   <div className="telemetry" aria-hidden="true">

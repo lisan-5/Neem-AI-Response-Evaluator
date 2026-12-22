@@ -18,7 +18,7 @@ export function Shell({children,run,view,preview=false}){
       <small>Tools</small>
       <a href="#new" className={view==='new'?'active':''}><FlaskConical/>New evaluation</a>
       <a href="#guide" className={view==='guide'?'active':''}><BookOpen/>Guide</a>
-      <a className="echo-link" href="#lab"><img src="/echo.webp" alt=""/>Playground <ArrowUpRight/></a>
+      <a className="echo-link" href="#lab"><img src="/echo-640.webp" alt=""/>Playground <ArrowUpRight/></a>
       <div className="aside-foot"><div>Personal workspace<small>Stored in this browser</small></div></div>
     </aside>
     <div className="body">

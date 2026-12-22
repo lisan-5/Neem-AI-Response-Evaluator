@@ -23,7 +23,7 @@ export default function Orbit({shape,pass,paused}){
  useEffect(()=>{
    const canvas=ref.current,ctx=canvas.getContext('2d')
    if(!ctx)return
-   const data=surfaces(),points=data[0].map(p=>p.slice())
+   let data,points
    const buckets=[[],[],[],[]]
    const motion=matchMedia('(prefers-reduced-motion: reduce)')
    let frame=0,visible=false,clock=0,prev=0,x=0,y=0,ax=0,ay=0,pulse=0
@@ -33,7 +33,12 @@ export default function Orbit({shape,pass,paused}){
    }
    function render(now){
      frame=0
+     if(!data){
+       data=surfaces()
+       points=data[target].map(p=>p.slice())
+     }
      const still=stop||motion.matches
+     if(!still&&now-prev<30){schedule();return}
      const dt=Math.min(.05,(now-prev)/1000)
      prev=now
      if(!still)clock+=dt
@@ -70,7 +75,6 @@ export default function Orbit({shape,pass,paused}){
    function move(e){x=(e.offsetX/canvas.clientWidth-.5)*2;y=e.offsetY/canvas.clientHeight-.5}
    function leave(){x=y=0}
    const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()})
-   render(performance.now())
    view.observe(canvas)
    canvas.addEventListener('pointermove',move)
    canvas.addEventListener('pointerleave',leave)

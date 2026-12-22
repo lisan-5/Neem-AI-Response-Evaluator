@@ -28,8 +28,12 @@ export function useDust(stage,scan,paused){
  const engine=useRef(null)
  useEffect(()=>{
    const host=stage.current,canvas=host.querySelector('canvas'),image=host.querySelector('img')
-   const ctx=canvas.getContext('2d')
-   if(!ctx)return
+   let ctx,loading=false
+   function syncPortrait(){
+     if(image.currentSrc)host.style.setProperty('--portrait','url("'+image.currentSrc+'")')
+   }
+   syncPortrait()
+   image.addEventListener('load',syncPortrait)
    const motion=matchMedia('(prefers-reduced-motion: reduce)')
    let points=[],frame=0,start=0,visible=false,disposed=false
    const state={scan:false,paused:false}
@@ -37,12 +41,13 @@ export function useDust(stage,scan,paused){
    const palette=['#007258','#08b97c','#57fe9e','#d3ffe7']
    function draw(now){
      frame=0
-     const progress=start?Math.min(1,(now-start)/1450):1
+     const progress=start?Math.max(0,Math.min(1,(now-start)/1450)):1
      const wave=Math.sin(progress*Math.PI)**2
      const blend=state.scan?progress:1-progress
      // Disperse along curved paths, then refocus at the other end.
      host.style.setProperty('--photo',Math.max(0,1-blend*2.8))
      ctx.clearRect(-W,-H,W*2,H*2)
+     if(blend===0&&progress===1){start=0;return}
      ctx.globalAlpha=Math.min(1,blend*4)
      mouse.force+=(mouse.target-mouse.force)*.16
      const radius=42
@@ -67,6 +72,7 @@ export function useDust(stage,scan,paused){
    }
    function update(scan,paused){
      const still=paused||motion.matches
+     if(scan&&!loading)prepare()
      if(still){start=0;mouse.target=mouse.force=0}
      else if(scan!==state.scan){
        const now=performance.now()
@@ -92,15 +98,22 @@ export function useDust(stage,scan,paused){
    motion.addEventListener('change',reduce)
    host.addEventListener('pointermove',move)
    host.addEventListener('pointerleave',leave)
-   image.decode().then(()=>{
+   async function prepare(){
+     loading=true
+     try{await image.decode()}catch{loading=false;return}
      if(disposed)return
+     canvas.width=Math.min(1280,Math.round(host.clientWidth*2*Math.min(devicePixelRatio,1.5)))
+     canvas.height=Math.round(canvas.width*H/W)
+     ctx=canvas.getContext('2d')
+     if(!ctx)return
      points=sample(image)
      ctx.setTransform(canvas.width/(2*W),0,0,canvas.height/(2*H),canvas.width/2,canvas.height/2)
      host.dataset.sampled='true'
      schedule()
-   }).catch(()=>{}) // The CSS negative remains available if canvas sampling fails.
+   }
    return ()=>{
      disposed=true
+     image.removeEventListener('load',syncPortrait)
      cancelAnimationFrame(frame)
      observer.disconnect()
      motion.removeEventListener('change',reduce)

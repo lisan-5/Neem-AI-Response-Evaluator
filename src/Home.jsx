@@ -145,7 +145,7 @@ function Guide({paused}){
  return <>
   <section className="block procedure" id="workflow">
    <div className="cap">How it works <span>Local processing</span></div>
-   <div className="manual"><div className="detail-art"><img src="/echo.webp" alt="" loading="lazy"/></div><div><h2>From prompt<br/>to proof.</h2>
+   <div className="manual"><div className="detail-art"><img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 72vw, 35vw" alt="" loading="lazy"/></div><div><h2>From prompt<br/>to proof.</h2>
    {steps.map(([title,body],i)=><div className="step" key={title}><code>0{i+1}</code><h3>{title}</h3><p>{body}</p></div>)}
    <a className="launch" href="#new/demo">Open sample in editor <ArrowUpRight/></a></div></div>
   </section>

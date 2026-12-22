@@ -1,6 +1,6 @@
 .telemetry{position:absolute;inset:7% var(--edge) auto;display:flex;justify-content:space-between;pointer-events:none;font:600 clamp(12px,.95vw,17px) var(--mono);letter-spacing:-.025em}
 .telemetry i{display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;vertical-align:middle;margin-right:5px}
-.sweep{position:absolute;inset:0;pointer-events:none;mask:url('/echo.webp') center/contain no-repeat;overflow:hidden}
+.sweep{position:absolute;inset:0;pointer-events:none;mask:var(--portrait) center/contain no-repeat;overflow:hidden}
 .sweep:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 43%,#55ffc936 49%,#d7ffff 50%,#65ffc458 50.2%,transparent 54%);opacity:0}
 .scanning .sweep{display:none}
 .trajectory{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:#00503a;stroke-width:.65;pointer-events:none}
@@ -54,7 +54,7 @@
  .answer-transition{animation:land .35s ease-out}
 }
 @media(prefers-reduced-motion:no-preference){
- .trajectory .beam{animation:magnetic 9s linear infinite}
+ .trajectory .beam{animation:magnetic 9s steps(108) infinite}
  .trajectory g:nth-child(2) .beam{animation-duration:12s;animation-direction:reverse}
  .trajectory g:last-child .beam{animation-delay:-3s}
  .telemetry i{animation:pulseDot 2.8s ease-in-out infinite}

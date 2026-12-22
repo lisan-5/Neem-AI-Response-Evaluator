@@ -8,13 +8,18 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
   const p=await browser.newPage({reducedMotion:'reduce'})
   p.setDefaultTimeout(30000)
-  p.on('pageerror',e=>console.error(e))
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
   p.on('console',msg=>{ if(msg.type()==='error'||msg.type()==='warning')console.log(msg.text())})
   const snap=async(name)=>p.screenshot({path:'qa-results/'+name+'.png'})
   const click=async text=>p.getByText(text,{exact:true}).first().click()
-  await p.goto(url)
+  const navigation=await p.goto(url)
+  if(server)assert.match(await navigation.text(),/class="intro"/)
   await p.locator('.intro').waitFor()
   await p.evaluate(()=>document.fonts.ready)
+  assert.equal(await p.locator('.specimen[data-sampled]').count(),0)
+  assert.deepEqual(await p.evaluate(()=>performance.getEntriesByType('resource')
+    .map(entry=>entry.name).filter(name=>/Workspace-|[.](onnx|wasm)$/.test(name))),[])
   for (const [width,height] of [[1440,930],[390,844],[1024,768],[1920,1080]]){
     await p.setViewportSize({width,height})
     await snap('home'+width)
@@ -138,6 +143,7 @@ try{
   await p.locator('.dashboard-title').waitFor()
   await snap('mobile-results')
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375)
+  assert.deepEqual(errors,[])
   console.log('Browser checks passed')
 }finally{
   await browser.close()

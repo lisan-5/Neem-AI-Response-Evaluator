@@ -41,9 +41,9 @@
  .exhibit h1 svg path:nth-child(4){transform-origin:right;transform:scaleX(.55)}
  .specimen{max-width:35vw}
 }
-.specimen{position:absolute;top:50%;left:50%;width:min(37vw,58svh);aspect-ratio:982/1086;transform:translate(-50%,-50%);filter:drop-shadow(1vw 2.6vw 1.4vw #003f2b38);--x:50%;--y:50%}
+.specimen{position:absolute;top:50%;left:50%;width:min(37vw,58svh);aspect-ratio:982/1086;transform:translate(-50%,-50%);--x:50%;--y:50%}
 .specimen img,.negative{display:block;width:100%;height:100%;pointer-events:none}
-.negative{position:absolute;inset:0;background:url(/echo.webp) center/contain no-repeat;filter:invert(1) grayscale(1) contrast(1.55);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .28s}
+.negative{position:absolute;inset:0;background:var(--portrait) center/contain no-repeat;filter:invert(1) grayscale(1) contrast(1.55);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .28s}
 @media(hover:hover){.specimen:hover .negative{clip-path:circle(15% at var(--x) var(--y))}}
 .specimen.scanning .negative{clip-path:circle(160% at var(--x) var(--y))}
 .legend-left,.legend-right,.descend{position:absolute;bottom:clamp(30px,5vh,68px)}
@@ -115,14 +115,14 @@
 .signal footer a:first-child{margin-right:auto;font-size:24px;gap:10px;letter-spacing:-.05em}
 @supports (animation-timeline:view()){
  @media(prefers-reduced-motion:no-preference){
-  .exhibit,.detail-art img,.flow path{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+  .exhibit,.detail-art img,.flow svg{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
   .detail-art img{animation-name:turn;animation-range:entry 0% exit 100%}
-  .flow path{animation-name:draw;animation-range:entry 0% entry 90%;stroke-dasharray:1100}
+  .flow svg{animation-name:draw;animation-range:entry 0% entry 90%}
  }
 }
 @keyframes drift{to{translate:0 20%;scale:1.13}}
 @keyframes turn{from{rotate:-6deg}to{rotate:5deg}}
-@keyframes draw{from{stroke-dashoffset:110}to{stroke-dashoffset:0}}
+@keyframes draw{from{opacity:.6;transform:scaleY(.85)}to{opacity:1;transform:scaleY(1)}}
 @media(max-width:1000px){
  .signal header nav{display:none}
  .signal header .toggle{display:grid;place-items:center;height:44px;width:34px}
@@ -176,7 +176,7 @@
 }
 @media(prefers-reduced-motion:reduce){.signal *{animation:none!important;transition:none!important}}
 /* Two views of the specimen */
-.specimen img{opacity:var(--photo,1)}
+.specimen img{filter:drop-shadow(1vw 2.6vw 1.4vw #003f2b38);opacity:var(--photo,1)}
 .specimen canvas{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none}
 .specimen[data-sampled].scanning .negative{display:none}
 .signal header,.signal header .start,.intro,.exhibit h1,.legend-right span{transition:color .65s,background-color .65s}
@@ -187,16 +187,14 @@
 .signal:has(.spectral) header .start{background:var(--acid);color:var(--night)}
 .spectral h1{color:#0a503f}
 .spectral .legend-right span{color:#a1dcca}
-.spectral .specimen{filter:drop-shadow(0 0 15px #37ff935e)}
+.specimen canvas[width="1"]{display:none}
 .currents{position:absolute;inset:0;height:100%;width:100%;stroke:#007957;stroke-width:.65;opacity:.27;pointer-events:none;mask-image:linear-gradient(transparent,#000 22%,#000 74%,transparent 93%)}
 .spectral .currents{stroke:#50ffae;opacity:.3}
 .view-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .legend-right .motion{justify-content:center;margin:0;width:42px}
 .legend-right .view-tools button+button{margin:0}
 @media(prefers-reduced-motion:no-preference){
- .currents path{animation:ripple 10s ease-in-out infinite alternate}
- .currents path:nth-child(3n){animation-duration:13s}
- .currents path:nth-child(3n+1){animation-duration:11s}
+ .currents{animation:ripple 11s ease-in-out infinite alternate}
  .filament{animation:coil 16s ease-in-out infinite alternate}
  .exhibit h1 svg path{animation:unfold .95s cubic-bezier(.19,1,.22,1) backwards}
  .exhibit h1 svg path:nth-child(2){animation-delay:.07s}
