@@ -52,7 +52,7 @@ export function Specimen({paused,onPause}){
   </div>
   <div className="legend-left">
    <p>Compare AI responses.<br/>Catch what changed.</p>
-   <div className="hero-paths"><a href="#demo">Explore the demo <ArrowUpRight size={17}/></a><a href="#lab">Try a prompt <ArrowDown size={16}/></a></div>
+   <div className="hero-paths"><a href="#new">Start evaluating <ArrowUpRight size={17}/></a><a href="#lab">Try a prompt <ArrowDown size={16}/></a></div>
   </div>
   <a className="descend" href="#report" aria-label="Scroll to evaluation results"><ArrowDown size={32} strokeWidth={1.4}/></a>
   <div className="legend-right">

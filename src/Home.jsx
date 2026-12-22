@@ -6,53 +6,13 @@ import {Playground,Samples} from './Playground'
 import './signal.css'
 import './motion.css'
 
-function Waitlist(){
-  const [state,setState]=useState('idle')
-  const [error,setError]=useState('')
-  async function join(event){
-    event.preventDefault()
-    if(state==='sending')return
-    const fields=new FormData(event.currentTarget)
-    setState('sending')
-    setError('')
-    try{
-      const response=await fetch('/api/waitlist',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({email:fields.get('email').trim(),website:fields.get('website')}),
-        signal:AbortSignal.timeout(12000)
-      })
-      if(response.ok && (await response.json()).joined===true){
-        setState('joined')
-        return
-      }
-      setError(response.status===400?'Enter a valid email address.':response.status===429?'Too many attempts. Please try again in a few minutes.':'We couldn’t save your email. Please try again.')
-    }catch{
-      setError('We couldn’t confirm your signup. Please try again.')
-    }
-    setState('idle')
-  }
-  return <section className="waitlist" id="waitlist" aria-labelledby="waitlist-title">
-    <div className="invitation"><span className="kicker">Early access</span>
-    {state==='joined'?<div role="status">
-      <h2 id="waitlist-title">You’re on <em>the list.</em></h2>
-      <p>We’ll email you when early access opens.</p>
-      <a className="primary" href="#new">Start evaluating</a>
-    </div>:<>
-      <h2 id="waitlist-title">Join the <em>waitlist.</em></h2>
-      <p>Be among the first to try new ways to test your AI.</p>
-      <form onSubmit={join} aria-label="Join the Neem waitlist">
-        <input name="website" hidden autoComplete="off" tabIndex="-1"/>
-        <input required type="email" name="email" aria-label="Email address" placeholder="you@example.com" maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck="false" readOnly={state==='sending'}/>
-        <button className="primary" type="submit" disabled={state==='sending'}>{state==='sending'?'Joining…':'Join the waitlist'}</button>
-      </form>
-      {error&&<div role="alert">{error}</div>}
-      <small>Only for early access updates. Signups are sent via <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">FormSubmit</a>.</small>
-    </>}
-    </div>
-  </section>
-}
+import {Pricing} from './Pricing'
+
 const faq=[
+  ['What can I do without an account?', 'Run as many local evaluations as you like, compare up to 100 cases per run, review individual answers and download CSV reports. Create a free account for cloud snapshots and Gemini reviews.'],
+  ['How does a Gemini review work?', 'Open a case and select Review with Gemini. Google receives the prompt, reference and candidate. The verdict explains whether the answer matches your reference and leaves your original score untouched. Avoid sending sensitive data.'],
+  ['When do free reviews reset?', 'Each account can request up to five Gemini reviews per day. Neem currently has a shared limit of 100 daily requests. Both reset at midnight UTC. Failed attempts can count toward the limit. Local scoring has no daily limit.'],
+  ['Will I be charged for requesting early access?', 'No. Pro and Team are planned subscriptions. The prices are estimates in US dollars. Requesting access only adds you to the list for that plan. We will email you before you decide whether to subscribe.'],
   ['How do I test my own AI application?', 'Run the same prompts through two versions of your application. Paste their responses and your reference answers into Neem, or import a CSV with prompt, reference, baseline and candidate columns. You can compare up to 100 cases at a time.'],
   ['Can I try Neem without an API key?', 'Yes. Open the demo to explore a sample evaluation, or start a new one with your own responses. The AI similarity check downloads a small model and runs in your browser.'],
   ['Can Neem detect hallucinations?', 'A low similarity score can help you find responses worth investigating. A high score can still hide an incorrect date, amount or negation. Verify important claims against a trusted source and record your decision in the report.'],
@@ -132,7 +92,7 @@ function Report({index,select}){
 const steps=[
  ['Import','Paste answers or import a CSV. Give each question a reference answer, a baseline and a candidate.'],
  ['Score','Choose a scoring method. Neem checks both sets of answers against the same reference.'],
- ['Review','Inspect changes, record your judgment and download a CSV with the scores and your review.']
+ ['Review','Open a regression to see exactly what changed. Ask Gemini for a second opinion or record your own judgment. Export your decisions as CSV.']
 ]
 const methods=[
  ['AI similarity','Delivery takes two days.','It arrives in 48 hours.','Compare the meaning of short English answers. Check numbers yourself, even when the score is high.'],
@@ -144,7 +104,7 @@ function Guide({paused}){
  const [,ref,answer,detail]=methods[method]
  return <>
   <section className="block procedure" id="workflow">
-   <div className="cap">How it works <span>Local processing</span></div>
+   <div className="cap">How it works <span>From CSV to review</span></div>
    <div className="manual"><div className="detail-art"><img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 72vw, 35vw" alt="" loading="lazy"/></div><div><h2>From prompt<br/>to proof.</h2>
    {steps.map(([title,body],i)=><div className="step" key={title}><code>0{i+1}</code><h3>{title}</h3><p>{body}</p></div>)}
    <a className="launch" href="#new/demo">Open sample in editor <ArrowUpRight/></a></div></div>
@@ -158,11 +118,7 @@ function Guide({paused}){
   </section>
   <Playground paused={paused}/>
   <Samples/>
-  <section id="pricing" className="block lime">
-   <svg className="filament" viewBox="0 0 640 600" fill="none" stroke="currentColor" aria-hidden="true">
-    {Array.from({length:55},(_,i)=><path key={i} transform={'rotate('+(i*1.25)+' 460 270)'} d="M860 -180C90 -160 -185 546 365 295S345 -78 370 280S750 798 865 705"/>)}
-   </svg><div className="cap">Pricing</div><h2>Free in your browser.</h2>
-   <p>Compare up to 100 cases per run. No API key or account required.</p><a className="launch" href="#new">Start evaluating <ArrowUpRight/></a></section>
+  <Pricing/>
   <section id="faq" className="block"><div className="cap">FAQ</div><h2>Common questions</h2>
    {faq.map(([q,a])=><details key={q}><summary>{q}<Plus/></summary><p>{a}</p></details>)}
   </section>
@@ -186,12 +142,13 @@ export default function Home(){
       <a href="#report">Demo</a><a href="#workflow">How it works</a><a href="#checks">Scoring</a><a href="#lab">Playground</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#guide">Guide ↗</a>
     </nav>
     <button className="log-button" aria-label="Eval.log" aria-expanded={open} onClick={()=>{show(!open);toggle(false)}}>{open?<X/>:<Scan/>}<span>Eval.log</span></button>
-    <a className="start" href="#new">Start evaluating <ArrowUpRight/></a>
+    <a className="login" href="#history/login">Log in</a>
+    <a className="start" href="#history/signup">Create account <ArrowUpRight/></a>
     <button className="toggle" aria-label="Navigation menu" aria-expanded={menu} onClick={()=>{toggle(!menu);show(false)}}>{menu?<X/>:<Menu/>}</button>
    </header>
    {open&&<Console index={index} select={select}/>}
-   <main onClick={close}><Specimen paused={paused} onPause={()=>pause(!paused)}/><Report index={index} select={select}/><Guide paused={paused}/><Waitlist/></main>
+   <main onClick={close}><Specimen paused={paused} onPause={()=>pause(!paused)}/><Report index={index} select={select}/><Guide paused={paused}/></main>
    <a className="closing" href="#top" aria-label="Back to top">Neem<ArrowUpRight strokeWidth={1.5}/></a>
-   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">Saved runs</a><a href="#guide">Guide</a><a href="#waitlist">Waitlist</a></footer>
+   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">Saved runs</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#history/login">Log in</a><a href="#history/signup">Create account</a></footer>
  </div>
 }

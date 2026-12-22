@@ -23,13 +23,19 @@ npm.cmd run dev
 
 Open the local address printed in the terminal. Choose **Start evaluating**, **Load example**, then **Run evaluation**. Look at the third case. The answer is close in meaning but changes a delivery estimate. Record your review, then export the report.
 
-- **npm run build** creates the web assets in `dist/`. Run **npm start** to serve them with the waitlist API. Deploying the static files alone omits the signup endpoint.
-- **npm test** runs the scoring, API collector and waitlist tests. **node tests/waitlist-browser.mjs** tests the production waitlist against isolated storage and disables outbound email for its test addresses.
+- **npm run build** creates the web assets in `dist/`. Run **npm start** to serve them with the waitlist API. The homepage uses Supabase for plan requests.
+- **npm test** runs the scoring, API collector and waitlist tests. **node tests/waitlist-browser.mjs** checks the pricing form with intercepted submissions.
 - **npm run test:browser** runs Chrome against a temporary preview of the last production build. Install Chrome first. The browser test saves screenshots to `qa-results/`.
 
-## Waitlist
+## Early access
 
-The navigation and footer link to `#waitlist`. The form submits only the visitor's email and an empty bot trap to `POST /api/waitlist`. Evaluation data always stays separate. The server saves the address and time to SQLite before confirming the signup. Repeat submissions of the same address do not create more entries. An in-process worker forwards the address and time to FormSubmit with the subject **Neem waitlist signup**. Failed requests remain queued with increasing delays up to one day. The server must be running for retries. An ambiguous timeout may lead to duplicate email notifications.
+Apply supabase/migrations/202612230002_access.sql after the account migration. The homepage calls request_neem_access to save one request per email and plan. Read the private submissions as a project administrator in the neem_access_requests table. The form collects no payment.
+
+Set the destination email in neem_private.access_recipient to enable FormSubmit alerts. Only the plan and dashboard instructions go to the relay. Confirm the provider activation email if prompted. A notification_id indicates a queued request, not inbox delivery. Check the table directly for missed requests. The database limits new submissions to 30 per ten minutes across the site.
+
+## Legacy local waitlist
+
+The standalone Node endpoint accepts only the visitor's email and an empty bot trap at `POST /api/waitlist`. Evaluation data always stays separate. The server saves the address and time to SQLite before confirming the signup. Repeat submissions of the same address do not create more entries. An in-process worker forwards the address and time to FormSubmit with the subject **Neem waitlist signup**. Failed requests remain queued with increasing delays up to one day. The server must be running for retries. An ambiguous timeout may lead to duplicate email notifications.
 
 The recipient is configured in `.env.local` using `NEEM_WAITLIST_TO`. Keep this file and the database private. The email provider requires one-time inbox activation. If needed, run `npm run waitlist -- activate` to request it, then confirm the message from FormSubmit. A relay acceptance indicates submission to the provider, not confirmed inbox delivery.
 

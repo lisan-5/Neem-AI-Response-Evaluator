@@ -21,6 +21,7 @@ function useAccount(){
     let active=true,subscription
     connect().then(db=>{
       if(active)subscription=db.auth.onAuthStateChange((_,session)=>{
+        if(session&&['#history/signup','#history/login'].includes(location.hash))location.replace('#history')
         set(session?{db,user:session.user}:null)
       }).data.subscription
     }).catch(()=>set(null))
@@ -29,13 +30,14 @@ function useAccount(){
   return account
 }
 
-function SignIn(){
+function SignIn({mode}){
+  const signup=mode==='signup'
   const [message,set]=useState('')
   const [busy,wait]=useState(false)
   async function submit(event){
     event.preventDefault()
     const form=new FormData(event.currentTarget)
-    const signup=event.nativeEvent.submitter?.value==='signup'
+    set('')
     const credentials={email:form.get('email').trim(),password:form.get('password')}
     wait(true)
     try{
@@ -51,9 +53,9 @@ function SignIn(){
     <p>Save a snapshot across devices or ask Gemini about a case. Local runs stay on this device until you upload them.</p>
     <div className="tools">
       <label>Email<input name="email" type="email" required autoComplete="username"/></label>
-      <label>Password<input name="password" type="password" required minLength="8" autoComplete="current-password"/></label>
-      <button className="dark" disabled={busy}>Sign in</button>
-      <button value="signup" className="lite" disabled={busy}>Create account</button>
+      <label>Password<input name="password" type="password" required minLength="8" autoComplete={signup?"new-password":"current-password"}/></label>
+      <button className="dark" disabled={busy}>{busy?'Please wait...':signup?'Create account':'Log in'}</button>
+      <a className="lite" href={signup?'#history/login':'#history/signup'}>{signup?'Log in':'Create account'}</a>
     </div>
     <small role="status">{message}</small>
   </form>
@@ -107,10 +109,10 @@ function Archive({account:{db,user},restore}){
   </section>
 }
 
-export function CloudHistory({restore}){
+export function CloudHistory({restore,mode}){
   const account=useAccount()
   if(!configured)return null
-  return account?<Archive key={account.user.id} account={account} restore={restore}/>:<SignIn/>
+  return account?<Archive key={account.user.id} account={account} restore={restore}/>:<SignIn key={mode} mode={mode}/>
 }
 
 export function CloudSave({run}){
