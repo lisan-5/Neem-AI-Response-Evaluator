@@ -1,0 +1,14 @@
+project_id = "neem"
+
+[auth]
+site_url = "https://neem-ai.vercel.app"
+additional_redirect_urls = ["https://neem-ai.vercel.app/"]
+minimum_password_length = 8
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+
+[functions.review]
+# The authenticated claim_neem_review RPC verifies the user token before Gemini runs.
+verify_jwt = true

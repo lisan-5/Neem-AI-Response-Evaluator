@@ -4,3 +4,4 @@ dist/
 .neem-private/
 qa-results/
 *.log
+supabase/.temp/

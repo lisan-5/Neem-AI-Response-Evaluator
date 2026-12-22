@@ -2,8 +2,11 @@ import React,{useEffect,useState} from 'react'
 import {CloudUpload,Cloud,Trash2} from 'lucide-react'
 import {evaluate} from './evaluation'
 
-const url=import.meta.env.VITE_SUPABASE_URL
-const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+import {projectUrl,publishableKey} from './project'
+
+const production=typeof location!=='undefined'&&location.hostname==='neem-ai.vercel.app'
+const url=import.meta.env.VITE_SUPABASE_URL||(production&&projectUrl)
+const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||(production&&publishableKey)
 export const configured=Boolean(url&&key)
 let client
 function connect(){

@@ -6,8 +6,8 @@ A browser-based comparison of two sets of AI responses. The landing page demo us
 
 1. Apply [the migration](supabase/migrations/202612230001_neem.sql) once in the Neem Supabase project. It creates private snapshots and a daily review counter.
 2. Enable email and password sign-in with email confirmation. Set the Supabase Auth site URL to https://neem-ai.vercel.app and allow the deployment origin for confirmation redirects.
-3. In Vercel, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from that project. Both values ship to browsers. Never use a secret or service role key here.
-4. Set `GEMINI_API_KEY` as a sensitive server variable. The optional `GEMINI_MODEL` defaults to gemini-3.1-flash-lite. Redeploy. For local development, use the same variables in the ignored .env.local file and restart Vite.
+3. The production hostname uses the publishable client configuration in src/project.js. Other deployments need VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY. Never use an admin key in the client.
+4. Set GEMINI_API_KEY in Supabase Edge Function secrets and deploy the review function. The Vercel endpoint forwards the session to that function. The authenticated database RPC checks access and reserves quota. For an independent deployment, set GEMINI_API_KEY on the server alongside the two Supabase variables to use direct scoring instead.
 5. In Run history, create an account, confirm by email and sign in. Choose Save to cloud on an evaluation. Open the snapshot in another signed-in browser to verify it. Sign out and reload on shared devices to clear open copies.
 
 Gemini reviews are optional and transient. Each request reserves one attempt before contacting Google, including failed requests. The limits reset at midnight UTC and allow five attempts per user and 100 across the project. Local scoring works without these settings.
