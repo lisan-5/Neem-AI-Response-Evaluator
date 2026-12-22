@@ -1,0 +1,60 @@
+# Neem
+
+A browser-based comparison of two sets of AI responses. The landing page demo uses 25 fictional customer support cases. The separate three-case example in the editor runs the bundled MiniLM model.
+
+## Run locally
+
+Use Node.js 22.16 or later and npm. On Windows, run these commands in the project folder.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open the local address printed in the terminal. Choose **Start evaluating**, **Load example**, then **Run evaluation**. Look at the third case. The answer is close in meaning but changes a delivery estimate. Record your review, then export the report.
+
+- **npm run build** creates the web assets in `dist/`. Run **npm start** to serve them with the waitlist API. Deploying the static files alone omits the signup endpoint.
+- **npm test** runs the scoring, API collector and waitlist tests. **node tests/waitlist-browser.mjs** tests the production waitlist against isolated storage and disables outbound email for its test addresses.
+- **npm run test:browser** runs Chrome against a temporary preview of the last production build. Install Chrome first. The browser test saves screenshots to `qa-results/`.
+
+## Waitlist
+
+The navigation and footer link to `#waitlist`. The form submits only the visitor's email and an empty bot trap to `POST /api/waitlist`. Evaluation data always stays separate. The server saves the address and time to SQLite before confirming the signup. Repeat submissions of the same address do not create more entries. An in-process worker forwards the address and time to FormSubmit with the subject **Neem waitlist signup**. Failed requests remain queued with increasing delays up to one day. The server must be running for retries. An ambiguous timeout may lead to duplicate email notifications.
+
+The recipient is configured in `.env.local` using `NEEM_WAITLIST_TO`. Keep this file and the database private. The email provider requires one-time inbox activation. If needed, run `npm run waitlist -- activate` to request it, then confirm the message from FormSubmit. A relay acceptance indicates submission to the provider, not confirmed inbox delivery.
+
+- `npm run waitlist` shows totals. `npm run waitlist -- list` prints subscriber addresses and relay status locally. Treat the output as private.
+- For deployment use one running Node process with a persistent writable disk. Supply `NEEM_WAITLIST_TO` and `NEEM_PUBLIC_URL` (the public site origin) on the host. Use `NEEM_DATA_DIR` for a private persistent folder outside the served files, defaulting to `.neem-private`. Keep the database out of `public` and `dist`. The Node server defaults to 127.0.0.1 on port 3000. Configure HOST and PORT for the host as needed. Use HTTPS for the public site and configure rate limits at the proxy if applicable.
+- If the domain changes, verify activation on that domain before announcing the waitlist. The app does not send automated marketing messages to subscribers.
+
+## Evaluation
+
+Use one row per prompt. Import up to 100 rows from a UTF-8 CSV under 2 MB with columns `prompt,reference,baseline,candidate`. Every field is required. Each field accepts at most 4,000 characters. Semantic checks require answers and references to fit within 256 tokens each including special tokens. For missing responses, record an explicit marker such as [no response] in the input.
+
+The optional local save uses browser storage on the current origin. Only save non-sensitive data on trusted devices. Runs kept in memory disappear on reload. No analytics or third-party model calls run in the web application. The worker fetches model assets from the same origin on demand.
+
+For research use, keep your original dataset, model IDs, prompts, decoding settings and independent labels. The browser export preserves raw scores and human review separately. For spreadsheet safety, CSV export prefixes formula-like cells with an apostrophe. Inspect those cells before reusing exported data as an input.
+
+## Optional API collection
+
+The Node helper queries two model IDs at one Chat Completions compatible endpoint. It sends the prompt only, once per model per case. A response must have text in `choices[0].message.content`. The helper runs outside the browser. It is optional and requires a provider or a local model server that you configure.
+
+1. Start with `examples/questions.csv` or supply a file with prompt and reference columns.
+2. Set these environment variables in the current shell. Replace the example endpoint and model names with ones you control. If the endpoint requires authentication, supply NEEM_API_KEY via your local secret manager. Never put the key in frontend code or use a VITE_ prefix.
+3. Check the dry run and only use --send if you want the prompts sent to that endpoint. The provider may charge for each request. The script will not overwrite an existing file.
+4. Import the resulting CSV from **New evaluation**. For the included short questions, choose **Exact match**.
+
+```powershell
+$env:NEEM_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions"
+$env:NEEM_BASELINE = "model-a"
+$env:NEEM_CANDIDATE = "model-b"
+npm.cmd run collect -- examples/questions.csv answers.csv
+# Optional live collection after checking your configuration
+npm.cmd run collect -- examples/questions.csv answers.csv --send
+```
+
+## Model and limitations
+
+The browser uses ONNX Runtime Web, a Hugging Face tokenizer, and the Apache-2.0 [Xenova quantization](https://huggingface.co/Xenova/all-MiniLM-L6-v2) of [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). The worker mean-pools token embeddings and compares unit vectors. The answer passes when cosine similarity reaches the selected threshold. The default 0.80 is illustrative. Calibrate it on a separate labeled set. This is designed for short English answers. Similarity cannot establish truth, safety, multilingual performance or task completion. Number warnings look for differing numeric strings and can miss swapped values or amounts spelled out in words.
+
+The app does not yet support accounts, cloud sync, automatic test generation, scheduled monitoring or billing. See ARTWORK.md for the hero artwork prompt and public/model/ for model attribution and license.
