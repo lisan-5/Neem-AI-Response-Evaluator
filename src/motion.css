@@ -1,4 +1,4 @@
-﻿.telemetry{position:absolute;inset:7% var(--edge) auto;display:flex;justify-content:space-between;pointer-events:none;font:600 clamp(12px,.95vw,17px) var(--mono);letter-spacing:-.025em}
+.telemetry{position:absolute;inset:7% var(--edge) auto;display:flex;justify-content:space-between;pointer-events:none;font:600 clamp(12px,.95vw,17px) var(--mono);letter-spacing:-.025em}
 .telemetry i{display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;vertical-align:middle;margin-right:5px}
 .sweep{position:absolute;inset:0;pointer-events:none;mask:url('/echo.webp') center/contain no-repeat;overflow:hidden}
 .sweep:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 43%,#55ffc936 49%,#d7ffff 50%,#65ffc458 50.2%,transparent 54%);opacity:0}
@@ -47,7 +47,12 @@
 @keyframes pulseDot{50%{opacity:.3;transform:scale(.8)}}
 @keyframes liftText{from{opacity:.38;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
 @keyframes land{from{opacity:.15;translate:0 28px}to{opacity:1;translate:0 0}}
-@keyframes tracePulse{to{stroke-dashoffset:-1100}}
+@keyframes tracePulse{to{stroke-dashoffset:-100}}
+.signal .flow .tracer{pointer-events:none;stroke-dasharray:8 92;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .signal .flow .tracer{animation:tracePulse 2.5s ease-in-out infinite}
+ .answer-transition{animation:land .35s ease-out}
+}
 @media(prefers-reduced-motion:no-preference){
  .trajectory .beam{animation:magnetic 9s linear infinite}
  .trajectory g:nth-child(2) .beam{animation-duration:12s;animation-direction:reverse}
@@ -85,3 +90,10 @@
  .lab .cap{font-size:11px}
 }
 @media(max-width:370px){.telemetry{font-size:10px}.scenarios{gap:11px}.scenarios button{font-size:15px}}
+.hero-paths,.report-actions,.report-actions>a{display:flex;align-items:center;gap:1.6vw}
+.report-actions{flex-wrap:wrap;margin-top:36px;gap:20px 32px}
+.signal .report-actions .launch{margin:0}
+.report-actions>a{gap:10px;letter-spacing:-.02em}
+.report-actions>a:last-child:hover{color:var(--acid)}
+@media(max-width:1180px){.signal header nav{gap:1.6vw}}
+@media(max-width:700px){.hero-paths a:last-child{display:none}}

@@ -1,0 +1,101 @@
+/* The evaluation workspace uses the same ink, mint and phosphor as Echo. */
+.board{--divider:#dce6e3;--muted:#506961;--ink:#06191a;--mint:#bff8e5;--phosphor:#63ff96;--c0:#11765e;--c1:#60eaa0;--c2:#f26b46;--c3:#bccbc7;--radius:4px;background:#eff5f2;color:var(--ink)}
+.board aside{padding:0 1.2em;background:var(--ink);border:0;color:white;position:sticky;top:0;height:100dvh;overflow:auto}
+.board aside .brand,.board aside .brand svg{color:var(--phosphor)}
+.board aside .brand{font-size:2.1em;padding:.9em .25em}
+.board aside>small,.board aside small{color:#93b9b3;text-transform:none;letter-spacing:0;font:13px 'Courier New',monospace}
+.board aside>a:not(.brand){color:#deece7;border-radius:3px;padding:.9em .85em}
+.board aside>a:not(.brand):hover{background:#163c36}
+.board aside>a.active:not(.brand){background:var(--mint);color:var(--ink)}
+.board aside .echo-link{margin-top:auto;flex-direction:column;align-items:flex-start;position:relative;isolation:isolate;overflow:hidden;flex-shrink:0}
+.echo-link img{width:78%;align-self:center;transition:transform .45s}
+.echo-link:hover img{transform:translateY(-4px) rotate(-4deg)}
+.echo-link svg{position:absolute;bottom:1em;right:1em}
+.board .aside-foot{border:0;margin:0;padding:1.8em 1em}
+.aside-foot small{margin-top:5px}
+.body header{background:#fff;border:0}
+.demo-tag{background:var(--mint);color:#105e43}
+.board .work h1{font-weight:550;letter-spacing:-.059em;font-size:clamp(26px,2.6vw,42px);line-height:1.1;margin-bottom:.28em}
+.board .work{padding-top:clamp(22px,3vw,52px)}
+.board .card{border:none;box-shadow:none}
+.board .dark,.board .lite,.board .editor .explain,.board .notice.warn{border-radius:4px;box-shadow:none}
+.board .dark{background:var(--ink);border-color:var(--ink)}
+.board .dark:hover{background:#124438}
+.board .metrics a{position:relative;overflow:hidden;transition:transform .25s}
+.board .metrics a:hover{transform:translateY(-3px);box-shadow:none}
+.board .metrics a:nth-child(2){background:var(--mint)}
+.board .metrics a:nth-child(2):after{content:'';position:absolute;width:78%;aspect-ratio:1;right:-36%;top:-10%;background:repeating-radial-gradient(ellipse,#16735966 0 1px,transparent 1px 5px);transform:skewX(-23deg);mask-image:linear-gradient(90deg,transparent,black)}
+.metrics strong{font-size:clamp(26px,2.9vw,50px);letter-spacing:-.069em;line-height:1}
+.metrics strong,.board .metrics small{position:relative;z-index:1}
+.board .metrics small{vertical-align:.5em;background:#fff9}
+.board .metrics small.loss{background:#ffe3d8}
+.board .metrics a:last-child{color:#a53219}
+.board .status{border-radius:3px}
+.board .s1{background:#bbffda;color:#065339}
+.board .s2{background:#ffe3da;color:#9a2f13}
+.board .s0{background:#e1f3ef;color:#13624c}
+.board .case-row.headings{background:#e1efe9}
+.board a.case-row:hover,.board .editor .explain{background:#e0f7ee}
+.board a.case-row,.board .history{min-height:54px}
+.board .explorer{background:#082421;color:white;padding:1.4em 1.55em;margin:1.1em 0;border-radius:var(--radius)}
+.explorer .row span,.focus-case code{font:13px 'Courier New',monospace;color:#a5d9c5}
+.ribbon{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:5px;margin:1.4em 0 1em}
+.ribbon a{height:32px;display:grid;place-items:center;background:#46977d;color:var(--ink);font:700 14px monospace;transition:transform .2s,background-color .2s}
+.ribbon a[data-kind="Improved"]{background:var(--phosphor)}
+.ribbon a[data-kind="Regressed"]{background:#ff784f}
+.ribbon a[data-kind="Stable fail"]{background:#adbebd}
+.ribbon a[aria-current],.ribbon a:hover{transform:scaleY(1.25)}
+.ribbon a[aria-current]{box-shadow:inset 0 -4px white}
+.ribbon a:focus-visible{outline-color:#fff}
+.focus-case,.focus-case>*,.focus-case strong,.readiness,.readiness button,.diff-toggle{display:flex;align-items:center;gap:10px}
+.focus-case{gap:24px}
+.focus-case button{width:32px;height:36px;color:var(--mint)}
+.focus-case a{min-width:0;flex:1;justify-content:space-between;font-size:1.08em;letter-spacing:-.025em}
+.focus-case a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus-case a:hover span{text-decoration:underline}
+.focus-case strong{font-size:.92em;color:var(--mint);font-weight:500;white-space:nowrap}
+.board .card p.response{font-size:1.2em;letter-spacing:-.02em}
+.response mark{color:#852405;background:#ffe0d6}
+.candidate mark{background:#a7ffd2;color:#013a26}
+.diff-toggle{cursor:pointer;width:fit-content;padding:6px 0}
+.diff-toggle input{width:18px;height:18px;accent-color:#087653}
+.next-review{margin-left:auto}
+.readiness{margin:1.65em 0;flex-wrap:wrap;font-weight:520}
+.readiness progress{height:6px;width:min(36%,245px);appearance:none;background:#c5d7d2;border:0}
+.readiness progress::-webkit-progress-bar{background:#c5d7d2}
+.readiness progress::-webkit-progress-value{background:#11765e;transition:width .3s}
+.readiness progress::-moz-progress-bar{background:#11765e}
+.readiness button{color:#12654b;text-decoration:underline}
+.board .editor textarea{resize:vertical;min-height:7em}
+.board .editor :is(textarea,input,select){border-radius:3px;accent-color:#11765e}
+.board .editor textarea:focus{background:#f3fff9}
+@media(prefers-reduced-motion:no-preference){
+ .ribbon a{animation:measure .4s ease-out backwards;animation-delay:calc(var(--order)*16ms)}
+ @keyframes measure{from{opacity:.3;scale:1 .2}to{opacity:1;scale:1}}
+ .work .details,.board .work>.dashboard-title{animation:appear .3s ease-out}
+}
+@media(max-height:680px){.echo-link img{display:none}}
+@media(max-width:990px){
+ .board .app-nav{background:var(--ink);color:var(--mint);border:0}
+ .board .app-nav a{padding-block:5px}
+ .board .app-nav a:hover{color:white}
+}
+@media(max-width:740px){
+ .board .explorer{padding:1em}
+ .ribbon{grid-template-columns:repeat(min(8,var(--count)),minmax(0,1fr));gap:6px}
+ .ribbon a{height:30px}
+ .focus-case{display:block}
+ .focus-case>div{justify-content:center}
+ .focus-case a{font-size:1em;min-height:46px}
+ .focus-case a span{white-space:normal;overflow-wrap:anywhere}
+ .focus-case strong{gap:2px}
+ .board .metrics small{vertical-align:0;font-size:.72em}
+ .board .metrics a:nth-child(2):after{display:none}
+ .next-review{margin:0}
+ .board .editor :is(input,select,textarea){font-size:16px}
+}
+@media(max-width:380px){
+ .board .metrics small{display:table;margin:6px 0 0}
+ .explorer .row span{font-size:11px}
+ .board .body header{font-size:12px}
+}

@@ -7,6 +7,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource/newsreader/latin-400.css'
 import '@fontsource/newsreader/latin-400-italic.css'
 import './styles.css'
+import './workspace.css'
 import { demo, methods, validate, fromCSV, defaults, evaluate, blank, fields, toCSV } from './evaluation'
 import Home from './Home'
 import { Dashboard, Shell } from './Dashboard'
@@ -24,6 +25,8 @@ function Editor({source,finish,memory}){
   const [index,select]=useState(0)
   const worker=useRef(null),file=useRef(null)
   const {rows,method,threshold}=draft
+  const incomplete=rows.findIndex(row=>fields.some(key=>!row[key].trim()))
+  const ready=rows.filter(row=>fields.every(key=>row[key].trim())).length
   const patch=obj=>{update(prev=>({...prev,...obj}));setError('')}
   const load=(rows,info)=>{select(0);patch({rows,...info})}
   useEffect(()=>()=>worker.current?.terminate(),[])
@@ -40,6 +43,7 @@ function Editor({source,finish,memory}){
   function run(e){
     e.preventDefault()
     try{
+      if(incomplete!==-1)select(incomplete)
       validate(rows)
       if(method!=='semantic') return finish(evaluate(draft))
       setError('');show(0)
@@ -68,6 +72,11 @@ function Editor({source,finish,memory}){
           <button type="button" className="text-link" onClick={()=>load(sample,{name:'Support sample',method:'semantic',threshold:80})}>Load example <ArrowRight/></button>
         </div>
         <small>Importing or loading an example replaces the current cases.</small>
+        <div className="readiness">
+          <span>{ready} of {rows.length} cases ready</span>
+          <progress aria-label="Completed cases" value={ready} max={rows.length}/>
+          {incomplete!==-1&&incomplete!==index&&<button type="button" onClick={()=>select(incomplete)}>Go to case {incomplete+1} <ArrowRight size={15}/></button>}
+        </div>
         <div className="settings">
           <label>Run name<input maxLength="60" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label>
           <label>Scoring method<select value={method} onChange={e=>patch({method:e.target.value})}>{Object.entries(methods).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
@@ -82,12 +91,12 @@ function Editor({source,finish,memory}){
           </div>
           <div className="pair">
             {fields.map((key,i)=><label key={key}>{labels[i]}
-              <textarea maxLength="4000" rows="3" placeholder={sample[0][key]} value={rows[index][key]} onChange={e=>patch({rows:rows.map((r,j)=>index===j?{...r,[key]:e.target.value}:r)})}/>
+              <textarea aria-label={labels[i]} maxLength="4000" rows="3" placeholder={sample[0][key]} value={rows[index][key]} onChange={e=>patch({rows:rows.map((r,j)=>index===j?{...r,[key]:e.target.value}:r)})}/>
             </label>)}
           </div>
         </div>
       </fieldset>
-      {error&&<p className="error" role="alert">{error}</p>}
+      {error&&<p className="error" role="alert">{incomplete!==-1?'Case '+(incomplete+1)+' \u00b7 ':''}{error}</p>}
       <div className="tools after">
         {progress!==null?<><span role="status">{progress?'Scoring '+progress+' of '+rows.length:'Loading the local AI model…'}</span><button className="lite" type="button" onClick={stop}><X/>Cancel</button></>:<button type="submit" className="dark"><Play/>Run evaluation</button>}
       </div>

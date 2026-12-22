@@ -2,6 +2,8 @@ import React, {useState} from 'react'
 import { LayoutGrid, Plus, ListChecks, History, BookOpen, Download, ArrowUpRight, ChevronRight, ChevronLeft, ArrowDownRight, Save, SquarePen, CircleCheck, FlaskConical, PanelLeft, ChartNoAxesCombined, Search, ChevronDown, GitCompareArrows, CircleAlert, Expand, X } from 'lucide-react'
 import { methods, resultsCSV } from './evaluation'
 import { Brand, download } from './ui'
+import { CaseExplorer } from './CaseExplorer'
+import { compareText } from './compareText'
 
 export function Shell({children,run,view,preview=false}){
   const [hidden,setHidden]=useState(false)
@@ -16,7 +18,8 @@ export function Shell({children,run,view,preview=false}){
       <small>Tools</small>
       <a href="#new" className={view==='new'?'active':''}><FlaskConical/>New evaluation</a>
       <a href="#guide" className={view==='guide'?'active':''}><BookOpen/>Guide</a>
-      <div className="aside-foot"><span>N</span><div>Personal workspace<small>Local edition</small></div></div>
+      <a className="echo-link" href="#lab"><img src="/echo.webp" alt=""/>Playground <ArrowUpRight/></a>
+      <div className="aside-foot"><div>Personal workspace<small>Stored in this browser</small></div></div>
     </aside>
     <div className="body">
       <header>
@@ -91,6 +94,7 @@ function Metrics({run}){
           {i===1&&<small className={passed<before?'loss':''}>{passed>before?'+':''}{Number(((passed-before)*100/n).toFixed(1))} pp</small>}
       </a>)}
     </div>
+    <CaseExplorer run={run} key={id}/>
     <div className="graphs">
       <Chart results={results}/>
       <div className="card distribution">
@@ -126,6 +130,10 @@ function Cases({run,all,filter}){
 function Detail({run,index,onReview}){
   const row=run.rows[index], result=run.results[index]
   const url='#'+run.id+'/cases'
+  const [highlight,toggle]=useState(true)
+  const diff=React.useMemo(()=>compareText(row.baseline,row.candidate),[row])
+  const pending=run.results.map((r,i)=>({r,i})).filter(({i,r})=>i!==index&&!run.reviews[i]&&(!r.pass||r.numberWarning))
+  const next=pending.find(({i})=>i>index)??pending[0]
   return <>
     <div className="row">
       <a href={url}><ChevronLeft/> All cases</a>
@@ -139,11 +147,12 @@ function Detail({run,index,onReview}){
       <h1>{row.prompt}</h1><em className={'status s'+changes.indexOf(result.change)}>{result.change}</em>
       {result.numberWarning&&<div className="warn notice"><CircleAlert/>The numbers in the candidate differ from the reference. Check the values and units before trusting this result.</div>}
       <div className="card"><b>Reference answer</b><p>{row.reference}</p></div>
+      <label className="diff-toggle"><input type="checkbox" checked={highlight} onChange={e=>toggle(e.target.checked)}/>Highlight differences between responses</label>
       <div className="pair">
         {['baseline','candidate'].map((key,i)=>{
           const pass=i?result.pass:result.basePass
           return <div className="card" key={key}><div className="row"><b>{i?'Candidate':'Baseline'}</b><em className={'status '+(pass?'s0':'s2')}>{pass?'Pass':'Fail'}</em></div>
-            <p>{row[key]}</p>
+            <p className={'response '+key}>{highlight?diff[i].map(({text,changed},n)=>changed?<mark key={n}>{text}</mark>:text):row[key]}</p>
             {run.method==='semantic'&&<small>Cosine similarity {(i?result.after:result.before).toFixed(4)} · Threshold {(run.threshold/100).toFixed(2)}</small>}
           </div>
         })}
@@ -153,6 +162,7 @@ function Detail({run,index,onReview}){
         <p>Record your judgment separately from the automatic result. It will appear in the CSV export.</p>
         <div className="tools">
           {['Agree','Disagree','Unsure'].map(v=><button key={v} className="lite" aria-pressed={run.reviews[index]===v} onClick={()=>onReview(index,v)}>{v}</button>)}
+          {next&&<a className="dark next-review" href={url+'/'+next.i}>Next flagged case <ChevronRight/></a>}
         </div>
       </div>
     </div>

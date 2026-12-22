@@ -105,8 +105,14 @@ function Report({index,select}){
    <svg viewBox="0 0 900 264" preserveAspectRatio="none" aria-label="Pass rates by case. Use the controls below to inspect each answer.">
     {demo.results.map((r,i)=>{
       const l=6+a.indexOf(r)*10+(r.basePass?0:12),t=6+b.indexOf(r)*10+(r.pass?0:12)
-      return <path key={i} className={index===i?'selected':''} onClick={()=>{if(!cases.includes(i))filterBy('All');select(i)}} d={'M0 '+l+' C420 '+l+' 480 '+t+' 900 '+t}
-       stroke={r.pass===r.basePass?'#89928b':r.pass?'#63ff96':'#ff6637'} strokeWidth={index===i?9:5} opacity={index===i?1:cases.includes(i)?.7:.12}/>
+      const curve='M0 '+l+' C420 '+l+' 480 '+t+' 900 '+t
+      return <g key={i}>
+       <path className={index===i?'selected':''} onClick={()=>{if(!cases.includes(i))filterBy('All');select(i)}} d={curve}
+        stroke={r.pass===r.basePass?'#89928b':r.pass?'#63ff96':'#ff6637'} strokeWidth={index===i?9:5} opacity={index===i?1:cases.includes(i)?.7:.12}>
+         <title>{'Case '+(i+1)+' · '+r.change+' · '+demo.rows[i].prompt}</title>
+       </path>
+       {index===i&&<path d={curve} className="tracer" pathLength="100" stroke="white" strokeWidth="3" strokeLinecap="round"/>}
+      </g>
     })}
    </svg>
    <div>After<b>92%</b></div>
@@ -115,10 +121,11 @@ function Report({index,select}){
    <div><button aria-label="Inspect previous answer" disabled={cases.length===1} onClick={()=>step(-1)}><ChevronLeft/></button>
     Case {pad(index+1)}<button aria-label="Inspect next answer" disabled={cases.length===1} onClick={()=>step(1)}><ChevronRight/></button></div>
    <div aria-live="polite"><small>{result.change} · Expected {row.reference}</small>{row.prompt}</div>
-   <div>{row.baseline} <ArrowRight/> {row.candidate}</div>
+   <div key={index} className="answer-transition">{row.baseline} <ArrowRight/> {row.candidate}</div>
    <a href={'#demo/cases/'+index}>Inspect <ArrowUpRight/></a>
   </div>
-  <a className="launch" href="#demo"><Play size={16} fill="currentColor"/>Try the live demo</a>
+  <div className="report-actions"><a className="launch" href="#demo"><Play size={16} fill="currentColor"/>Try the live demo</a>
+   <a href="#new/demo">Edit all 25 cases <ArrowUpRight size={18}/></a></div>
  </section>
 }
 
@@ -140,7 +147,7 @@ function Guide({paused}){
    <div className="cap">How it works <span>Local processing</span></div>
    <div className="manual"><div className="detail-art"><img src="/echo.webp" alt="" loading="lazy"/></div><div><h2>From prompt<br/>to proof.</h2>
    {steps.map(([title,body],i)=><div className="step" key={title}><code>0{i+1}</code><h3>{title}</h3><p>{body}</p></div>)}
-   <a className="launch" href="#new">Start evaluating <ArrowUpRight/></a></div></div>
+   <a className="launch" href="#new/demo">Open sample in editor <ArrowUpRight/></a></div></div>
   </section>
   <section id="checks" className="block">
    <div className="cap">Scoring methods <a href="#guide">Read the guide ↗</a></div>
@@ -176,7 +183,7 @@ export default function Home(){
    <header>
     <a className="identity" href="#top" aria-label="Neem home"><Logo/>Neem</a>
     <nav className={menu?'expanded':''} onClick={close} aria-label="Main">
-      <a href="#report">Demo</a><a href="#workflow">How it works</a><a href="#lab">Playground</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#guide">Guide ↗</a>
+      <a href="#report">Demo</a><a href="#workflow">How it works</a><a href="#checks">Scoring</a><a href="#lab">Playground</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#guide">Guide ↗</a>
     </nav>
     <button className="log-button" aria-label="Eval.log" aria-expanded={open} onClick={()=>{show(!open);toggle(false)}}>{open?<X/>:<Scan/>}<span>Eval.log</span></button>
     <a className="start" href="#new">Start evaluating <ArrowUpRight/></a>
