@@ -1,3 +1,4 @@
+import {CloudHistory} from './Cloud'
 import React,{useState,useRef,useEffect} from 'react'
 import {Plus,Upload,X,ArrowRight,Trash2,Download,Play,ChevronRight} from 'lucide-react'
 import {methods,validate,fromCSV,defaults,evaluate,blank,fields,toCSV} from './evaluation'
@@ -56,7 +57,7 @@ function Editor({source,finish,memory}){
   return <Shell view="new">
     <form className="editor" onSubmit={run}>
       <h1>New evaluation</h1>
-      <p>Compare two versions against the same reference answers. Your data stays in this browser.</p>
+      <p>Compare two versions against the same reference answers. Scoring runs in your browser.</p>
       <fieldset disabled={progress!==null}>
         <div className="tools">
           <button type="button" className="lite" onClick={()=>file.current.click()}><Upload/>Import CSV</button>
@@ -125,6 +126,7 @@ export default function Workspace({routeKey:key,child,url,all,runs,memory,finish
   const history=Object.values(all).filter(r=>r.date).sort((a,b)=>b.date-a.date)
   return <Shell view="history">
     <h1>Run history</h1>
+    <CloudHistory restore={finish}/>
     {key!=='history'&&<p>This run is no longer available in this browser.</p>}
     <p>Unsaved runs disappear when you reload or close the page.</p>
     {message&&<p role="alert">{message}</p>}

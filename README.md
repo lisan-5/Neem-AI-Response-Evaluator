@@ -2,6 +2,16 @@
 
 A browser-based comparison of two sets of AI responses. The landing page demo uses 25 fictional customer support cases. The separate three-case example in the editor runs the bundled MiniLM model.
 
+## Enable account features on Vercel
+
+1. Apply [the migration](supabase/migrations/202612230001_neem.sql) once in the Neem Supabase project. It creates private snapshots and a daily review counter.
+2. Enable email and password sign-in with email confirmation. Set the Supabase Auth site URL to https://neem-ai.vercel.app and allow the deployment origin for confirmation redirects.
+3. In Vercel, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from that project. Both values ship to browsers. Never use a secret or service role key here.
+4. Set `GEMINI_API_KEY` as a sensitive server variable. The optional `GEMINI_MODEL` defaults to gemini-3.1-flash-lite. Redeploy. For local development, use the same variables in the ignored .env.local file and restart Vite.
+5. In Run history, create an account, confirm by email and sign in. Choose Save to cloud on an evaluation. Open the snapshot in another signed-in browser to verify it. Sign out and reload on shared devices to clear open copies.
+
+Gemini reviews are optional and transient. Each request reserves one attempt before contacting Google, including failed requests. The limits reset at midnight UTC and allow five attempts per user and 100 across the project. Local scoring works without these settings.
+
 ## Run locally
 
 Use Node.js 22.16 or later and npm. On Windows, run these commands in the project folder.
@@ -31,7 +41,7 @@ The recipient is configured in `.env.local` using `NEEM_WAITLIST_TO`. Keep this 
 
 Use one row per prompt. Import up to 100 rows from a UTF-8 CSV under 2 MB with columns `prompt,reference,baseline,candidate`. Every field is required. Each field accepts at most 4,000 characters. Semantic checks require answers and references to fit within 256 tokens each including special tokens. For missing responses, record an explicit marker such as [no response] in the input.
 
-The optional local save uses browser storage on the current origin. Only save non-sensitive data on trusted devices. Runs kept in memory disappear on reload. No analytics or third-party model calls run in the web application. The worker fetches model assets from the same origin on demand.
+The optional local save uses browser storage on the current origin. Only save non-sensitive data on trusted devices. Runs kept in memory disappear on reload. Local scoring makes no third-party model calls. Optional Gemini reviews send the selected prompt, reference and candidate to Google. The worker fetches model assets from the same origin on demand.
 
 For research use, keep your original dataset, model IDs, prompts, decoding settings and independent labels. The browser export preserves raw scores and human review separately. For spreadsheet safety, CSV export prefixes formula-like cells with an apostrophe. Inspect those cells before reusing exported data as an input.
 
@@ -57,4 +67,4 @@ npm.cmd run collect -- examples/questions.csv answers.csv --send
 
 The browser uses ONNX Runtime Web, a Hugging Face tokenizer, and the Apache-2.0 [Xenova quantization](https://huggingface.co/Xenova/all-MiniLM-L6-v2) of [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). The worker mean-pools token embeddings and compares unit vectors. The answer passes when cosine similarity reaches the selected threshold. The default 0.80 is illustrative. Calibrate it on a separate labeled set. This is designed for short English answers. Similarity cannot establish truth, safety, multilingual performance or task completion. Number warnings look for differing numeric strings and can miss swapped values or amounts spelled out in words.
 
-The app does not yet support accounts, cloud sync, automatic test generation, scheduled monitoring or billing. See ARTWORK.md for the hero artwork prompt and public/model/ for model attribution and license.
+The app does not yet support continuous sync, automatic test generation, scheduled monitoring or billing. See ARTWORK.md for the hero artwork prompt and public/model/ for model attribution and license.

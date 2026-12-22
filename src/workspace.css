@@ -99,3 +99,12 @@
  .explorer .row span{font-size:11px}
  .board .body header{font-size:12px}
 }
+
+.board .neem-cloud{margin:1.5em 0;padding:1.3em;background:#dcf7ec;overflow-wrap:anywhere}
+.board .neem-cloud b{display:flex;gap:.6em;align-items:center}
+.board .neem-cloud p{max-width:65ch;margin:.7em 0 1em}
+.board .neem-cloud .tools{align-items:end;flex-wrap:wrap}
+.board .neem-cloud label{display:grid;gap:.45em;max-width:100%;font-size:.9em}
+.board .neem-cloud input{width:100%;min-width:0;background:white;padding:.7em;border:1px solid #91bbae;border-radius:4px}
+.board .neem-cloud .row{flex-wrap:wrap;gap:.7em;margin-top:.5em}
+.board .neem-cloud small[role=status]:not(:empty){display:block;margin-top:1em}

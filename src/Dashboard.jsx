@@ -1,3 +1,4 @@
+import {SecondOpinion,CloudSave} from './Cloud'
 import React, {useState} from 'react'
 import { LayoutGrid, Plus, ListChecks, History, BookOpen, Download, ArrowUpRight, ChevronRight, ChevronLeft, ArrowDownRight, Save, SquarePen, CircleCheck, FlaskConical, PanelLeft, ChartNoAxesCombined, Search, ChevronDown, GitCompareArrows, CircleAlert, Expand, X } from 'lucide-react'
 import { methods, resultsCSV } from './evaluation'
@@ -157,6 +158,7 @@ function Detail({run,index,onReview}){
           </div>
         })}
       </div>
+      <SecondOpinion key={run.id+index} row={row}/>
       <div className="card">
         <b>Do you agree with the candidate score?</b>
         <p>Record your judgment separately from the automatic result. It will appear in the CSV export.</p>
@@ -182,6 +184,7 @@ export function Dashboard({run,preview,segments=[],onSave,onReview,saved,message
         <small>{name} · {methods[method]}{method==='semantic'?' ≥ '+(run.threshold/100).toFixed(2):''}</small></div>
         <div className="tools">
           {!preview&&id!=='demo'&&<button className="lite" onClick={onSave}><Save/>{saved?'Saved':'Save on device'}</button>}
+          {!preview&&id!=='demo'&&<CloudSave key={id} run={run}/>}
           <button className="lite" aria-label="Export CSV" title="Export CSV" onClick={()=>download('neem-report.csv',resultsCSV(run))}><Download/><span>Export</span></button>
           <a className="dark" href="#new"><Plus/>New evaluation</a>
         </div>

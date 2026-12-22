@@ -1,9 +1,12 @@
 import { createServer,defineConfig,loadEnv } from 'vite'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
+import { handle } from './server/judge.js'
 import { serveWaitlist } from './server/waitlist.js'
 
 function attach(server){
+  const env=loadEnv(server.config.mode,process.cwd(),['GEMINI_','VITE_SUPABASE_'])
+  server.middlewares.use('/api/review',(req,res)=>handle(req,res,env))
   const waitlist=serveWaitlist(loadEnv(server.config.mode,process.cwd(),'NEEM_'))
   server.middlewares.use('/api/waitlist', waitlist.handle)
   server.httpServer?.once('close',waitlist.close)
