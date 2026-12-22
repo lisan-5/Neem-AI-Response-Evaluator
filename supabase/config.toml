@@ -7,7 +7,7 @@ minimum_password_length = 8
 
 [auth.email]
 enabled = true
-enable_confirmations = true
+enable_confirmations = false
 
 [functions.review]
 # The authenticated claim_neem_review RPC verifies the user token before Gemini runs.
