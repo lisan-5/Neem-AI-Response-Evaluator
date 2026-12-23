@@ -11,12 +11,12 @@ import {Pricing} from './Pricing'
 const faq=[
   ['What can I do without an account?', 'Run as many local evaluations as you like, compare up to 100 cases per run, review individual answers and download CSV reports. Create a free account for cloud snapshots and Gemini reviews.'],
   ['How does a Gemini review work?', 'Open a case and select Review with Gemini. Google receives the prompt, reference and candidate. The verdict explains whether the answer matches your reference and leaves your original score untouched. Avoid sending sensitive data.'],
-  ['When do free reviews reset?', 'Each account can request up to five Gemini reviews per day. Neem currently has a shared limit of 100 daily requests. Both reset at midnight UTC. Failed attempts can count toward the limit. Local scoring has no daily limit.'],
+  ['When do free reviews reset?', 'Each account can request up to five Gemini attempts per day, shared between prompt comparisons and reviews. Neem currently has a shared limit of 100 daily requests. Both reset at midnight UTC. Failed attempts can count toward the limit. Local scoring has no daily limit.'],
   ['Will I be charged for requesting early access?', 'No. Pro and Team are planned subscriptions. The prices are estimates in US dollars. Requesting access only adds you to the list for that plan. We will email you before you decide whether to subscribe.'],
   ['How do I test my own AI application?', 'Run the same prompts through two versions of your application. Paste their responses and your reference answers into Neem, or import a CSV with prompt, reference, baseline and candidate columns. You can compare up to 100 cases at a time.'],
   ['Can I try Neem without an API key?', 'Yes. Open the demo to explore a sample evaluation, or start a new one with your own responses. The AI similarity check downloads a small model and runs in your browser.'],
   ['Can Neem detect hallucinations?', 'A low similarity score can help you find responses worth investigating. A high score can still hide an incorrect date, amount or negation. Verify important claims against a trusted source and record your decision in the report.'],
-  ['Where are my evaluations stored?', 'Scoring runs in this browser. If you choose cloud features, saving uploads the run to your account and Gemini review sends the selected prompt, reference and candidate to Google. By default, new runs stay in memory until you reload or close the page. Choose Save on device to keep a run in this browser, or download the results as a CSV. You can remove saved runs from History.'],
+  ['Where are my evaluations stored?', 'Manual scoring runs in this browser. Prompt comparisons send instructions, questions, answers and references to Google and save results in your account. For manual runs, saving uploads the run to your account and Gemini review sends the selected prompt, reference and candidate to Google. By default, new runs stay in memory until you reload or close the page. Choose Save on device to keep a run in this browser, or download the results as a CSV. You can remove saved runs from History.'],
   ['Can I compare responses in different languages?', 'The AI similarity model is intended for short English answers. For other languages, use exact match or check for a specific piece of text. Match the language of your references to the responses.']
 ]
 const pad=n=>String(n).padStart(2,'0')
@@ -149,6 +149,6 @@ export default function Home(){
    {open&&<Console index={index} select={select}/>}
    <main onClick={close}><Specimen paused={paused} onPause={()=>pause(!paused)}/><Report index={index} select={select}/><Guide paused={paused}/></main>
    <a className="closing" href="#top" aria-label="Back to top">Neem<ArrowUpRight strokeWidth={1.5}/></a>
-   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">Saved runs</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a><a href="/signup">Create account</a></footer>
+   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">My workspace</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a><a href="/signup">Create account</a></footer>
  </div>
 }

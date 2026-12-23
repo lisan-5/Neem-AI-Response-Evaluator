@@ -2,9 +2,17 @@
 
 A browser-based comparison of two sets of AI responses. The landing page demo uses 25 fictional customer support cases. The separate three-case example in the editor runs the bundled MiniLM model.
 
+## Compare two prompts
+
+Open /#compare, sign in and load the returns example. Save the set to reuse its questions and instructions. Each question costs one of five daily attempts. Two independent Gemini calls generate answers without the reference. A separate Gemini call checks both against it. Inspect the reasons before accepting a score. These checks do not verify external facts.
+
+A completed comparison saves to your account. Open /#history to filter by project, reopen a set or compare candidate pass rates. Trends group runs by project, set name, ordered questions and references, and model. Manual runs still use the local editor. Pro and Team accept early access requests only.
+
+Run node tests/compare.mjs after building with Supabase client settings. It uses intercepted responses for the authenticated browser flow. Unit tests cover the server calls and quota boundary.
+
 ## Enable account features on Vercel
 
-1. Apply [the migration](supabase/migrations/202612230001_neem.sql) once in the Neem Supabase project. It creates private snapshots and a daily review counter.
+1. Apply [the migration](supabase/migrations/202612230001_neem.sql) once in the Neem Supabase project. It creates private snapshots and a daily review counter. Apply the [workspace migration](supabase/migrations/202612230003_workspace.sql) for saved sets and usage.
 2. Enable email and password sign-in with signup confirmation turned off. Set the Supabase Auth site URL to https://neem-ai.vercel.app and allow the deployment origin for confirmation redirects.
 3. The production hostname uses the publishable client configuration in src/project.js. Other deployments need VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY. Never use an admin key in the client.
 4. Set GEMINI_API_KEY in Supabase Edge Function secrets and deploy the review function. The Vercel endpoint forwards the session to that function. The authenticated database RPC checks access and reserves quota. For an independent deployment, set GEMINI_API_KEY on the server alongside the two Supabase variables to use direct scoring instead.

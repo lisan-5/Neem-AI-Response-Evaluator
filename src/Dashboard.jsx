@@ -13,24 +13,25 @@ export function Shell({children,run,view,preview=false}){
     <aside>
       <Brand/>
       <small>Workspace</small>
-      <a href={root} className={view==='overview'?'active':''}><LayoutGrid/>Overview</a>
-      <a href={root+'/cases'} className={view==='cases'?'active':''}><ListChecks/>Test cases</a>
-      <a href="#history" className={view==='history'?'active':''}><History/>Run history</a>
+      {run&&<><a href={root} className={view==='overview'?'active':''}><LayoutGrid/>Overview</a>
+      <a href={root+'/cases'} className={view==='cases'?'active':''}><ListChecks/>Test cases</a></>}
+      <a href="#compare" className={view==='compare'?'active':''}><GitCompareArrows/>Compare prompts</a>
+      <a href="#history" className={view==='history'?'active':''}><History/>My workspace</a>
       <small>Tools</small>
       <a href="#new" className={view==='new'?'active':''}><FlaskConical/>New evaluation</a>
       <a href="#guide" className={view==='guide'?'active':''}><BookOpen/>Guide</a>
       <a className="echo-link" href="#lab"><img src="/echo-640.webp" alt=""/>Playground <ArrowUpRight/></a>
-      <div className="aside-foot"><div>Personal workspace<small>Stored in this browser</small></div></div>
+      <div className="aside-foot"><div>Personal workspace<small>Free plan</small></div></div>
     </aside>
     <div className="body">
       <header>
         <button className="sidebar-toggle" onClick={()=>setHidden(!hidden)} aria-label="Toggle sidebar"><PanelLeft/></button>
         <Brand/>
-        <span className="crumb">{run?run.name:'Workspace'}</span><ChevronRight/><strong>{{overview:'Overview', cases:'Test cases',new:'New evaluation',guide:'Guide',history:'Run history'}[view]}</strong>
+        <span className="crumb">{run?run.name:'Workspace'}</span><ChevronRight/><strong>{{overview:'Overview', cases:'Test cases',new:'New evaluation',guide:'Guide',history:'My workspace',compare:'Compare prompts'}[view]}</strong>
         {run?.id==='demo'&&<span className="demo-tag">Demo</span>}
         {preview?<a href="#demo" className="end" aria-label="Expand demo"><Expand/></a>:<a href="#top" className="end" aria-label="Return home"><X/></a>}
       </header>
-      <nav className="app-nav"><a href={root}>Overview</a><a href={root+'/cases'}>Test cases</a><a href="#history">History</a><a href="#new">New</a><a href="#guide">Guide</a></nav>
+      <nav className="app-nav">{run&&<><a href={root}>Overview</a><a href={root+'/cases'}>Test cases</a></>}<a href="#compare">Compare</a><a href="#history">History</a><a href="#new">New</a><a href="#guide">Guide</a></nav>
       <div className="work">{children}</div>
     </div>
   </div>
@@ -158,7 +159,11 @@ function Detail({run,index,onReview}){
           </div>
         })}
       </div>
-      <SecondOpinion key={run.id+index} row={row}/>
+      {run.method==='gemini'?<section className="finding">
+        <b>{row.finding.issue}</b><p>{row.finding.reason}</p>
+        <b>Prompt recommendation</b><p>{row.finding.suggestion}</p>
+        <a className="text-link" href={'#compare/'+run.id}>Revise prompts</a>
+      </section>:<SecondOpinion key={run.id+index} row={row}/>}
       <div className="card">
         <b>Do you agree with the candidate score?</b>
         <p>Record your judgment separately from the automatic result. It will appear in the CSV export.</p>
@@ -169,6 +174,18 @@ function Detail({run,index,onReview}){
       </div>
     </div>
   </>
+}
+function Findings({run}){
+  const delta=run.results.reduce((n,r)=>n+r.pass-r.basePass,0)
+  const first=run.results.findIndex(r=>!r.pass)
+  return <section className="finding">
+    <small>{run.setup.project} / {run.setup.model}</small>
+    <h2>{delta===0?'Both prompts passed the same number of cases':(delta>0?'Candidate':'Baseline')+' passed '+Math.abs(delta)+' more '+(Math.abs(delta)===1?'case':'cases')}</h2>
+    <p>Gemini checked the answers against your references. Inspect its reasoning before deciding.</p>
+    {run.rows.map(({finding},i)=>first>=0&&finding.candidatePass?null:<a key={i} href={'#'+run.id+'/cases/'+i}><b>Case {i+1} / {finding.issue}</b> {finding.reason} <strong>{finding.suggestion}</strong></a>)}
+    <details><summary>View both prompts</summary><p>Baseline · {run.setup.a}</p><p>Candidate · {run.setup.b}</p></details>
+    <a className="text-link" href={'#compare/'+run.id}>Edit prompts and rerun</a>
+  </section>
 }
 export function Dashboard({run,preview,segments=[],onSave,onReview,saved,message}){
   const {id,method,rows,name}=run
@@ -189,12 +206,14 @@ export function Dashboard({run,preview,segments=[],onSave,onReview,saved,message
           <a className="dark" href="#new"><Plus/>New evaluation</a>
         </div>
       </div>
+      {run.uploadFailed&&<p role="alert">Cloud save failed. Save on device or retry Save to cloud before leaving.</p>}
       {message&&<p role="status">{message}</p>}
+      {!all&&method==='gemini'&&<Findings run={run}/>}
       {!all&&<Metrics run={run}/>}
       {!all&&warnings>0&&<a className="warn notice" href={'#'+id+'/cases/Number%20warning'}><CircleAlert/>Check the numbers in {warnings} candidate {warnings===1?'response':'responses'} <ChevronRight/></a>}
       <Cases run={run} all={all} filter={filter}/>
       {!preview&&<div className="tools after">
-        <a className="lite" href={'#new/'+id}><SquarePen/>Edit & rerun</a>
+        <a className="lite" href={(method==='gemini'?'#compare/':'#new/')+id}><SquarePen/>Edit & rerun</a>
         <a className="lite" href={all?'#'+id:'#'+id+'/cases'}><GitCompareArrows/>{all?'Overview':'All test cases'}</a>
       </div>}
       {method==='semantic'&&<p className="notice"><CircleAlert/>Similarity measures closeness in meaning. Verify facts and numbers independently.</p>}

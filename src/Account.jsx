@@ -48,7 +48,7 @@ export default function Account({page}){
   const [verified,verify]=useState(false)
   const [resend,offerResend]=useState(false)
   const run=new URLSearchParams(location.search).get('run')
-  const target=/^(demo|run-[0-9-]+)(\/cases\/\d+)?$/.test(run)?'/#'+run:'/#history'
+  const target=/^(compare|demo|run-[0-9-]+)(\/cases\/\d+)?$/.test(run)?'/#'+run:'/#history'
   const suffix=target==='/#history'?'':'?run='+encodeURIComponent(run)
 
   useEffect(()=>{

@@ -1,7 +1,7 @@
 import Papa from 'papaparse'
 
 export const fields = ['prompt','reference','baseline','candidate']
-export const methods = {semantic:'AI similarity', exact:'Exact match', contains:'Contains text'}
+export const methods = {semantic:'AI similarity', exact:'Exact match', contains:'Contains text',gemini:'Gemini review'}
 export const blank = () => Object.fromEntries(fields.map(key=>[key,'']))
 export const defaults = () => ({ name:'Untitled evaluation', method:'semantic', threshold:80, rows:[blank()] })
 
@@ -25,13 +25,17 @@ export function fromCSV(text) {
 export const toCSV = rows=>Papa.unparse(rows,{escapeFormulae:true})
 export function resultsCSV(run) {
   return toCSV(run.results.map((result,i)=>({
-    ...run.rows[i], method:run.method, threshold:run.method==='semantic'?run.threshold/100:1,
+    ...Object.fromEntries(fields.map(k=>[k,run.rows[i][k]])),
+    ...(run.method==='gemini'?{model:run.setup.model,baseline_prompt:run.setup.a,candidate_prompt:run.setup.b,
+      issue:run.rows[i].finding.issue,reason:run.rows[i].finding.reason,suggestion:run.rows[i].finding.suggestion}:{}),
+    method:run.method, threshold:run.method==='semantic'?run.threshold/100:1,
     baseline_score:result.before, candidate_score:result.after, baseline_pass:result.basePass,
     candidate_pass:result.pass, outcome:result.change, number_warning:!!result.numberWarning,
     review:run.reviews?.[i]||'Unreviewed'
   })))
 }
 export function score(row,method) {
+  if(method==='gemini')return [Number(row.finding.baselinePass),Number(row.finding.candidatePass)]
   const clean = t=>t.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()
   const ref = clean(row.reference)
   const compare = v=>Number(method==='contains'?clean(v).includes(ref):clean(v)===ref)
@@ -51,7 +55,7 @@ export function evaluate(draft,scores) {
     const [before,after]=method==='semantic'?scores[i]:score(row,method)
     if(!Number.isFinite(before)||!Number.isFinite(after)) throw Error('Unable to calculate similarity for case '+(i+1))
     const basePass=before>=cutoff, pass=after>=cutoff
-    const numberWarning=method==='semantic' && numbers(row.reference)!==numbers(row.candidate)
+    const numberWarning=(method==='semantic'||method==='gemini') && numbers(row.reference)!==numbers(row.candidate)
     return {before,after,basePass,pass,numberWarning, change:pass ? (basePass?'Stable pass':'Improved'):(basePass?'Regressed':'Stable fail')}
   })
   return {...draft, name:draft.name.trim()||'Untitled evaluation', results, reviews:{}}

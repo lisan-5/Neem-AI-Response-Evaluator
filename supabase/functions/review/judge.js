@@ -1,3 +1,4 @@
+import {compare,models,ComparisonError} from './compare.js'
 const options=['Pass','Fail','Unclear']
 const error=(status,message)=>({status,body:{error:message}})
 
@@ -25,9 +26,11 @@ export async function assess(row,env,request=fetch){
 export async function judge({method,headers,body},env,request=fetch){
   if(method!=='POST')return error(405,'Use POST.')
   if(!/^Bearer [^\s]+$/.test(headers.authorization||''))return error(401,'Sign in to review a case.')
-  const {prompt,reference,candidate}=body||{}
-  const row={prompt,reference,candidate}
-  if(!Object.values(row).every(s=>typeof s==='string'&&s.trim()&&s.length<=4000))return error(400,'Check the three case fields.')
+  const {prompt,reference,candidate,a,b,model,action}=body||{}
+  const pair=action==='compare'
+  if(pair&&!models.includes(model))return error(400,'Choose a supported model.')
+  const row=pair?{prompt,reference,a,b,model}:{prompt,reference,candidate}
+  if(!Object.values(row).every(s=>typeof s==='string'&&s.trim()&&s.length<=4000))return error(400,'Check the case fields. Each needs 1 to 4,000 characters.')
   const {VITE_SUPABASE_URL:url,VITE_SUPABASE_PUBLISHABLE_KEY:apikey,GEMINI_API_KEY:key}=env
   if(!key||!url||!apikey)return error(503,'Gemini reviews are not configured yet.')
   try{
@@ -38,6 +41,9 @@ export async function judge({method,headers,body},env,request=fetch){
     if([401,403].includes(quota.status))return error(401,'Sign in again to review this case.')
     if(!quota.ok) return error(503,'Review limits are unavailable. Try again later.')
     if(await quota.json()!==true)return error(429,'Daily review limit reached. Try again tomorrow.')
-    return {status:200,body:await assess(row,env,request)}
-  }catch{return error(502,'Gemini could not review this case. Try again later.')}
+    return {status:200,body:await (pair?compare:assess)(row,env,request)}
+  }catch(e){
+    if(e instanceof ComparisonError)return error(502,e.message)
+    return error(502,'Gemini could not review this case. Try again later.')
+  }
 }

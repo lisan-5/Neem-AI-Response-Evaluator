@@ -1,3 +1,5 @@
+import Compare from './Compare'
+import './compare.css'
 import {CloudHistory} from './Cloud'
 import React,{useState,useRef,useEffect} from 'react'
 import {Plus,Upload,X,ArrowRight,Trash2,Download,Play,ChevronRight} from 'lucide-react'
@@ -56,7 +58,7 @@ function Editor({source,finish,memory}){
   const labels=['Prompt','Reference answer','Baseline response','Candidate response']
   return <Shell view="new">
     <form className="editor" onSubmit={run}>
-      <h1>New evaluation</h1>
+      <h1>New evaluation</h1><div className="mode"><a href="#compare">Compare prompts</a><b>Use existing answers</b></div>
       <p>Compare two versions against the same reference answers. Scoring runs in your browser.</p>
       <fieldset disabled={progress!==null}>
         <div className="tools">
@@ -73,7 +75,7 @@ function Editor({source,finish,memory}){
         </div>
         <div className="settings">
           <label>Run name<input maxLength="60" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label>
-          <label>Scoring method<select value={method} onChange={e=>patch({method:e.target.value})}>{Object.entries(methods).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
+          <label>Scoring method<select value={method} onChange={e=>patch({method:e.target.value})}>{Object.entries(methods).filter(([key])=>key!=='gemini').map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
           {method==='semantic'&&<label>Threshold · {(threshold/100).toFixed(2)}<input type="range" min="1" max="100" value={threshold} onChange={e=>patch({threshold:+e.target.value})}/></label>}
         </div>
         <p className="explain">{method==='semantic'?'MiniLM compares short English answers locally. Similarity can miss wrong numbers or negations. The first run loads about 35 MB of model and runtime files.':method==='exact'?'Both responses must match the full reference to pass. Case and extra spaces are ignored.':'A response passes if it includes the reference text. Case and extra spaces are ignored.'} <a href="#guide" target="_blank" rel="noopener">Scoring guide ↗</a></p>
@@ -102,6 +104,8 @@ function Guide(){
   return <Shell view="guide"><article className="guide">
     <h1>Evaluation guide</h1>
     <p>Start with questions you can answer reliably. Keep the prompts fixed and change one thing, such as a system instruction or a model version.</p>
+    <h2>Compare prompts with Gemini</h2>
+    <p><a className="text-link" href="#compare">Compare prompts</a> sends each instruction and question separately to Google. A second step checks both answers against your reference. Unsupported claims, contradictions and missing evidence count as failures. Verify the explanation yourself. Saved sets keep your inputs for reuse. Prompt comparisons save to your account automatically.</p>
     <h2>1. Collect the responses</h2>
     <p>Add up to 100 cases manually or upload a UTF-8 CSV. Each row needs four nonempty fields of up to 4,000 characters each.</p>
     <ul><li><b>prompt</b> — The question both versions received.</li><li><b>reference</b> — The trusted answer or required phrase.</li><li><b>baseline</b> — The earlier response.</li><li><b>candidate</b> — The new response.</li></ul>
@@ -120,19 +124,20 @@ function Guide(){
   </article></Shell>
 }
 export default function Workspace({routeKey:key,child,url,all,runs,memory,finish,run,segments,message,review,onSave,saved,persist,deleting,confirm,setRuns}){
+  if(key==='compare')return <Shell view="compare"><Compare key={url} source={all[child]} setId={child==='set'?segments[2]:null} finish={finish} memory={memory}/></Shell>
   if(key==='new')return <Editor key={url} source={all[child]?.rows?all[child]:null} memory={memory} finish={finish}/>
   if(key==='guide')return <Guide/>
   if(run)return <Dashboard run={run} segments={segments} message={message} onReview={review} saved={!!saved[key]} onSave={onSave}/>
   const history=Object.values(all).filter(r=>r.date).sort((a,b)=>b.date-a.date)
   return <Shell view="history">
-    <h1>Run history</h1>
+    <div className="row dashboard-title"><h1>My workspace</h1><div className="tools"><a className="lite" href="#new">Import responses</a><a className="dark" href="#compare"><Plus/>Compare prompts</a></div></div>
     <CloudHistory restore={finish}/>
     {key!=='history'&&<p>This run is no longer available in this browser.</p>}
-    <p>Unsaved runs disappear when you reload or close the page.</p>
+    <h2>Run history on this device</h2><p>Unsaved runs disappear when you reload or close the page.</p>
     {message&&<p role="alert">{message}</p>}
     {!history.length&&<p>You have no evaluations yet. <a className="text-link" href="#demo">Explore the demo</a></p>}
     {history.map(({id,date,name,rows,method})=><div key={id} className="card history">
-      <a href={'#'+id}><b>{name} <ChevronRight/></b><small>{new Date(date).toLocaleString()} · {methods[method]} · {rows.length} cases · {saved[id]?'Saved':'Unsaved'}</small></a>
+      <a href={'#'+id}><b>{name} <ChevronRight/></b><small>{new Date(date).toLocaleString()} · {methods[method]} · {rows.length} cases · {saved[id]?'Saved on device':'In this tab'}</small></a>
       {deleting===id?<div className="tools"><button className="lite" onClick={()=>confirm(null)}>Cancel</button><button className="dark" onClick={()=>{
         const copy={...saved},mem={...runs};delete copy[id];delete mem[id]
         if(!saved[id]||persist(copy))setRuns(mem)

@@ -1,10 +1,20 @@
 import React,{useEffect,useState} from 'react'
 import {CloudUpload,Cloud,Trash2} from 'lucide-react'
 import {evaluate} from './evaluation'
-
 import {configured,connect} from './accountClient'
 
-function useAccount(){
+export function Usage({account,refresh=0}){
+  const [used,set]=useState(null)
+  useEffect(()=>{
+    if(!account)return
+    let active=true
+    account.db.rpc('neem_usage').then(({data})=>{if(active)set(data)})
+    return ()=>{active=false}
+  },[account,refresh])
+  return account&&<small className="quota">Free · {used==null?'Usage unavailable':(5-used)+' of 5 attempts left'} · Resets at 00:00 UTC</small>
+}
+
+export function useAccount(){
   const [account,set]=useState(null)
   useEffect(()=>{
     if(!configured)return
@@ -19,13 +29,38 @@ function useAccount(){
   return account
 }
 
-function Archive({account:{db,user},restore}){
+function Archive({account,restore}){
+  const {db,user}=account
+  const [sets,update]=useState([])
+  const [project,choose]=useState('')
+  const [problem,warn]=useState('')
   const [items,list]=useState([])
+  const projects=[...new Set([...sets.map(s=>s.project),...items.map(i=>i.setup?.project).filter(Boolean)])]
+  const visible=items.filter(i=>!project||i.setup?.project===project)
+  const groups=new Map()
+  for(const item of visible){
+    const s=item.setup
+    if(!s?.signature)continue
+    const key=JSON.stringify([s.project,s.name,s.signature,s.model])
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push(item)
+  }
+  async function removeSet(item){
+    if(!window.confirm('Delete this test set? Past runs will remain.'))return
+    const {error}=await db.from('neem_sets').delete().eq('id',item.id)
+    if(error)warn('Could not delete this set.')
+    else update(sets.filter(s=>s.id!==item.id))
+  }
   const [message,set]=useState('Loading snapshots...')
   const [busy,wait]=useState(false)
   useEffect(()=>{
     let active=true
-    db.from('neem_runs').select('id,name,updated_at').order('updated_at',{ascending:false}).then(({data,error})=>{
+    db.from('neem_sets').select('id,project,name').order('updated_at',{ascending:false}).then(({data,error})=>{
+      if(!active)return
+      if(error)warn('Could not load saved sets.')
+      else update(data)
+    })
+    db.from('neem_runs').select('id,name,updated_at,setup:snapshot->setup').order('updated_at',{ascending:false}).then(({data,error})=>{
       if(!active)return
       if(data)list(data)
       set(error?'Could not load cloud history.':data.length?'':'Choose Save to cloud from an evaluation to add a snapshot.')
@@ -46,20 +81,41 @@ function Archive({account:{db,user},restore}){
         const {data:{snapshot},error}=await table.select('snapshot').eq('id',id).single()
         if(error)throw error
         const {name,method,threshold,rows,reviews,results}=snapshot
-        const run=evaluate({name,method,threshold,rows},results.map(r=>[r.before,r.after]))
-        restore({...run,reviews:reviews||{}})
+        const run=evaluate({name,method,threshold,rows,setup:snapshot.setup},results.map(r=>[r.before,r.after]))
+        restore({...run,reviews:reviews||{}},id)
       }
     }catch{set('Could not access that snapshot. Refresh history and try again.')}
     finally{wait(false)}
   }
-  return <section className="neem-cloud">
-    <div className="row"><b><Cloud size={18}/> {user.email}</b><button className="lite" onClick={async()=>{
+  return <section className="neem-cloud archive">
+    <div className="identity"><div className="row"><b><Cloud size={18}/> {user.email}</b><button className="lite" onClick={async()=>{
       const {error}=await db.auth.signOut({scope:'local'})
       if(error)set('Sign out failed. Try again.')
+      else location.reload()
     }}>Sign out</button></div>
-    <p>Opening a snapshot creates a local copy for this tab. It stays open after sign-out.</p>
-    {items.map(item=><div className="row" key={item.id}>
-      <button className="text-link" disabled={busy} onClick={()=>action(item.id,false)}>{item.name}</button>
+    <Usage account={account}/>
+    <div className="tools"><a href="/forgot-password" className="text-link">Reset password</a><a href="#pricing" className="text-link">Plans and early access</a></div></div>
+    <div className="row"><h2>Projects</h2><select aria-label="Filter by project" value={project} onChange={e=>choose(e.target.value)}><option value="">All projects</option>{projects.map(p=><option key={p}>{p}</option>)}</select></div>
+    {problem&&<p role="alert">{problem}</p>}
+    {sets.length===0&&<p>Choose Compare prompts and save a test set to start a project.</p>}
+    {sets.filter(s=>!project||s.project===project).map(s=><div className="row set-line" key={s.id}>
+      <a href={'#compare/set/'+s.id}><small>{s.project}</small><b>{s.name}</b></a>
+      <a className="lite" href={'#compare/set/'+s.id}>Open test set</a>
+      <button aria-label={'Delete '+s.name} onClick={()=>removeSet(s)}><Trash2/></button>
+    </div>)}
+    <h2>Candidate pass rate</h2>
+    <small>Oldest to newest for each test set, with matching questions, references and model.</small>
+    {!groups.size&&<p>Run a prompt comparison to see its results here.</p>}
+    {Array.from(groups,([key,series])=><div className="trend" key={key}>
+      <b>{series[0].setup.project} / {series[0].name}</b><small>{series[0].setup.model}</small>
+      <div>{series.slice().sort((a,b)=>a.setup.created-b.setup.created).map(i=><button key={i.id} disabled={busy} title={new Date(i.setup.created||i.updated_at).toLocaleString()} onClick={()=>action(i.id,false)}>
+        {i.setup.rate}%<i style={{height:2+0.46*i.setup.rate}}/><small>{new Date(i.setup.created||i.updated_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small>
+      </button>)}</div>
+    </div>)}
+    <h2>Cloud history</h2>
+    <p>Open a run to inspect the answers or change a prompt. Signing out clears unsaved runs in this tab.</p>
+    {visible.map(item=><div className="row" key={item.id}>
+      <button className="text-link" disabled={busy} onClick={()=>action(item.id,false)}>{item.setup?.project&&item.setup.project+" / "}{item.name}</button>
       <small>{new Date(item.updated_at).toLocaleString()}</small>
       <button disabled={busy} aria-label={'Delete cloud snapshot '+item.name} onClick={()=>action(item.id,true)}><Trash2 size={16}/></button>
     </div>)}

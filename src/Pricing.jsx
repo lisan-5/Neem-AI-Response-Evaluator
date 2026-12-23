@@ -11,14 +11,16 @@ const offers=[
     'See regressions and flag changed numbers',
     'Record decisions and export scores as CSV',
     'Save private cloud snapshots with an account',
-    'Up to 5 Gemini reviews a day when signed in'
+    '5 daily Gemini attempts for comparisons or reviews',
+    'Reusable test sets, projects and pass-rate trends',
+    'Evidence checks and prompt suggestions'
   ]},
   {name:'Pro',price:7,description:'Run larger test sets and track changes across releases.',label:'Early access',includes:'Everything in Free, plus',items:[
     'Up to 1,000 cases per run',
     '100 extra Gemini reviews each month',
     'Review selected cases together in a batch',
-    'Save test sets and reuse scoring settings',
-    'Compare pass rates across past runs',
+    'Version history for shared test sets',
+    'Compare releases across multiple projects',
     'Group failures by topic or model version',
     'Download a PDF summary for each release'
   ]},

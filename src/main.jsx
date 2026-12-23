@@ -22,7 +22,7 @@ function App({hydrating=false}){
   const all={...saved,...runs}
   const run=Object.hasOwn(all,key)?all[key]:null
   const account=url.startsWith('/')
-  const home=!account&&!run&&!['new','history','guide'].includes(key)&&!key.startsWith('run-')
+  const home=!account&&!run&&!['new','compare','history','guide'].includes(key)&&!key.startsWith('run-')
   useEffect(()=>{
     return listen(()=>{route(currentRoute());tell('');confirm(null)})
   },[])
@@ -38,9 +38,9 @@ function App({hydrating=false}){
     try{localStorage.setItem(storage,JSON.stringify(values));save(values);tell('');return true}
     catch{tell('Browser storage unavailable or full. Export your results as CSV instead.');return false}
   }
-  function finish(value){
+  function finish(value,existingId){
     memory.current.delete(url)
-    const id='run-'+crypto.getRandomValues(new Uint32Array(4)).join('-')
+    const id=existingId||'run-'+crypto.getRandomValues(new Uint32Array(4)).join('-')
     setRuns({...runs,[id]:{...value,id,date:Date.now()}})
     location.hash=id
   }
@@ -59,7 +59,7 @@ function App({hydrating=false}){
   </Suspense>
 }
 const root=document.getElementById('root')
-if(!currentRoute().startsWith('/')&&root.hasChildNodes()&&!/^#(new|demo|history|guide|run-)/.test(location.hash)){
+if(!currentRoute().startsWith('/')&&root.hasChildNodes()&&!/^#(new|compare|demo|history|guide|run-)/.test(location.hash)){
   hydrateRoot(root,<App hydrating/>)
 }else{
   createRoot(root).render(<App/>)

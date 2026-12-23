@@ -1,0 +1,43 @@
+.board .mode{display:flex;flex-wrap:wrap;gap:1.6em;border-bottom:1px solid #c8d6cf;margin:1.6em 0}
+.mode>*{padding:.7em 0;color:var(--muted)}
+.board .mode b,.board .mode a:hover{color:var(--ink);box-shadow:inset 0 -3px var(--c0)}
+.board .compare .prompts{gap:0;background:white;margin:1.4em 0 2em}
+.board .prompts label{padding:1.35em;box-shadow:inset 0 3px var(--ink)}
+.board .prompts label+label{background:#d9f7e9;box-shadow:inset 0 3px var(--c0)}
+.board .prompts span{font-weight:640;white-space:pre;margin:0}
+.board .compare textarea{min-height:4.7em;background:#fff;border-color:#bacfc6}
+.board .compare textarea:focus,.board .compare input:focus{outline:2px solid var(--c0);outline-offset:2px}
+.board .compare h2,.board .neem-cloud h2,.board .finding h2{font-size:1.38em;letter-spacing:-.035em;font-weight:560;margin:.65em 0}
+.board .question{padding:1.2em 0;border-top:1px solid #cddbd6}
+.board .question .pair{margin-top:.65em}
+.board .quota{display:block;font-weight:550;color:#11634d;margin:1em 0}
+.board .compare [role=alert]{color:#982f18}
+.board .finding,.board .trend{background:white;padding:1.4em 1.6em;margin:1.2em 0;overflow-wrap:anywhere}
+.board .finding{background:#d9f7e9;border-left:4px solid var(--c0)}
+.board .finding a{display:block;padding:.85em 0;border-top:1px solid #b3dac8}
+.board .finding a:hover{text-decoration:underline}
+.board .finding strong{display:block;font-weight:520}
+.board .finding summary,.board .question summary{cursor:pointer;margin:.65em 0}
+.board .neem-cloud{overflow-wrap:anywhere;min-width:0}
+.board .neem-cloud .row{flex-wrap:wrap;gap:.75em}
+.board .neem-cloud select{max-width:100%}
+.board .set-line{padding:1em 0;border-bottom:1px solid var(--divider)}
+.board .set-line>a:first-child{margin-right:auto;display:block}
+.board .trend>div{display:flex;gap:.45em;align-items:flex-end;overflow:auto;margin-top:.5em}
+.board .trend button{display:grid;gap:.35em;justify-items:center;font-variant-numeric:tabular-nums;min-width:3.6em;font-size:.94em}
+.board .trend i{display:block;width:100%;background:#16745e}
+.board .trend button:hover i{background:#062c26}
+.board .app-nav{overflow-x:auto;white-space:nowrap}
+@media(max-width:680px){
+  .board .mode{gap:1em;font-size:.94em}
+  .board .compare .prompts{grid-template-columns:1fr}
+  .board .finding,.board .trend,.board .prompts label{padding:1em}
+  .board .app-nav{justify-content:flex-start;gap:1.2em}
+}
+
+.board .neem-cloud.archive{background:transparent;padding:0;margin:1.6em 0 3em}
+.board .archive .identity{background:#d9f7e9;padding:1.3em 1.6em;margin-bottom:2em}
+.board .archive .set-line{padding:1.2em 1.5em;background:#fff}
+.board .archive .set-line b{font-size:1.1em}
+.board .archive>h2{margin-top:1.7em}
+.board .archive .trend button small{white-space:nowrap}

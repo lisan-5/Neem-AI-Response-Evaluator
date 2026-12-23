@@ -8,7 +8,7 @@ export async function routeReview(req,env,request=fetch){
     return {status:503,body:{error:'Configure Gemini for this project.'}}
   try{
     const response=await request(projectUrl+'/functions/v1/review',{
-      method:'POST',signal:AbortSignal.timeout(29000),
+      method:'POST',signal:AbortSignal.timeout(45000),
       headers:{Authorization:req.headers.authorization,apikey:publishableKey,'Content-Type':'application/json'},
       body:JSON.stringify(req.body)
     })
@@ -25,7 +25,7 @@ export async function handle(req,res,env=process.env){
       const chunks=[]
       let size=0
       for await(const chunk of req){
-        if((size+=chunk.length)>80000)throw Error()
+        if((size+=chunk.length)>110000)throw Error()
         chunks.push(chunk)
       }
       body=Buffer.concat(chunks).toString()
