@@ -45,6 +45,7 @@ export function Specimen({paused,onPause}){
  }
  return <section id="top" className={'intro'+(scan?' spectral':'')}>
   <Currents/>
+   <div className="eyeline"><span/>AI response testing</div>
   <div className="exhibit">
    <svg className="trajectory" viewBox="0 0 1000 550" aria-hidden="true">
     {[0,1,2].map(i=><g key={i} transform={'rotate('+(-22+i*21)+' 500 275)'}>
@@ -57,6 +58,13 @@ export function Specimen({paused,onPause}){
      <circle r="234" strokeDasharray="1 121.52" strokeWidth="19"/>
      <circle r="212" strokeWidth=".45"/>
    </svg>
+   <h1 aria-label="Neem, AI response evaluation">
+    <svg viewBox="0 0 1000 245" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
+     <path d="M0 245V0H72L167 142V0H232V245H166L65 94V245Z"/>
+     {[244,462].map(x=><path key={x} transform={'translate('+x+')'} d="M0 0H206V55H69V94H195V147H69V190H206V245H0Z"/>)}
+     <path d="M680 245V0H784L840 152L896 0H1000V245H933V88L876 245H804L747 88V245Z"/>
+    </svg>
+   </h1>
    <div ref={stage} className={'specimen'+(scan?' scanning':'')} onPointerMove={inspect}>
      <img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 70vw, 40vw" alt="Echo, twin profiles in emerald glass with a neem sprig at the temple" width="982" height="1086" fetchPriority="high"/>
      <div className="sweep" aria-hidden="true"/>
@@ -71,8 +79,6 @@ export function Specimen({paused,onPause}){
    </div>
   </div>
   <div className="intro-copy">
-   <div className="eyeline"><span/>AI response testing</div>
-   <h1>Did your <span>prompt get </span><em>better?</em></h1>
    <p>Run two prompts on the same questions. See which answers improved and where the facts changed.</p>
    <div className="intro-actions">
      <a href="#compare">Compare prompts <ArrowUpRight size={20}/></a>

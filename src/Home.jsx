@@ -5,7 +5,6 @@ import {demo} from './evaluation'
 import {Playground,Samples} from './Playground'
 import './signal.css'
 import './motion.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
 import './landing.css'
 
 import {Pricing} from './Pricing'
