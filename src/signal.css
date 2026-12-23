@@ -113,7 +113,7 @@
 .invitation small{color:#b8bcaf;letter-spacing:0}
 .invitation small a{text-decoration:underline}
 .signal footer{gap:3vw;padding:48px 7vw}
-.signal footer a:first-child{margin-right:auto;font-size:24px;gap:10px;letter-spacing:-.05em}
+.signal footer > a:first-child{margin-right:auto;font-size:24px;gap:10px;letter-spacing:-.05em}
 @supports (animation-timeline:view()){
  @media(prefers-reduced-motion:no-preference){
   .detail-art img,.flow svg{animation-timing-function:linear;animation-fill-mode:both;animation-timeline:view()}
@@ -166,7 +166,7 @@
  .lime h2{max-width:57vw;font-size:min(48px,13vw)}
  .invitation form{flex-direction:column}
  .signal footer{flex-wrap:wrap;font-size:14px;gap:16px}
- .signal footer a:first-child{width:100%}
+ .signal footer > a:first-child{width:100%}
 }
 @media(max-width:370px){
  .signal header{gap:3px}
@@ -220,3 +220,7 @@
  .legend-right .motion{display:none}
  .intro:before{transition:none}
 }
+
+.signal footer .creator{flex:1 0 100%;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px 24px;font-size:15px;line-height:1.65;letter-spacing:-.012em}
+.signal footer .creator a{display:inline;color:var(--acid);white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.signal footer .creator span:first-child a{display:inline-block;margin-left:.4em}

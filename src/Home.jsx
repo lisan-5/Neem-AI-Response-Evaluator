@@ -149,6 +149,11 @@ export default function Home(){
    {open&&<Console index={index} select={select}/>}
    <main onClick={close}><Specimen paused={paused} onPause={()=>pause(!paused)}/><Report index={index} select={select}/><Guide paused={paused}/></main>
    <a className="closing" href="#top" aria-label="Back to top">Neem<ArrowUpRight strokeWidth={1.5}/></a>
-   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">My workspace</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a><a href="/signup">Create account</a></footer>
+   <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">My workspace</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a><a href="/signup">Create account</a>
+     <div className="creator" id="contact">
+       <span>Built by Lisanegebriel Abay <a href="https://github.com/lisan-5">@lisan-5 on GitHub</a></span>
+       <span>Questions, feedback, or just want to talk? Reach me on <a href="https://www.linkedin.com/in/lisanegebriel-abay/">LinkedIn</a> or <a href="https://t.me/ligator">Telegram</a>.</span>
+     </div>
+   </footer>
  </div>
 }
