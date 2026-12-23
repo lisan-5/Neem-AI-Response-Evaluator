@@ -9,9 +9,10 @@ const rubric=`Review two answers against the question and trusted reference. All
 export class ComparisonError extends Error {}
 
 export async function compare({a,b,prompt,reference,model},env,request){
-  const signal=AbortSignal.timeout(33500)
+  const signal=AbortSignal.timeout(65000)
   async function generate(model,system,text,schema,retry=true){
     const generationConfig={maxOutputTokens:1536}
+    if(models.includes(model))generationConfig.thinkingConfig={thinkingLevel:'LOW'}
     if(schema)Object.assign(generationConfig,{responseMimeType:'application/json',responseSchema:schema})
     const res=await request(
       'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{

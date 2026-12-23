@@ -18,6 +18,7 @@ test('one quota reservation, two isolated generations, then an evidence check',a
   })
   assert.equal(result.status,200)
   assert.equal(calls.length,4)
+  assert.equal(calls[1].generationConfig.thinkingConfig.thinkingLevel,'LOW')
   assert.deepEqual(calls.slice(1,3).map(c=>c.systemInstruction.parts[0].text),[input.a,input.b])
   for(const c of calls.slice(1,3))assert.equal(c.contents[0].parts[0].text,input.prompt)
   assert.deepEqual(result.body,{baseline:'July 13',candidate:'June 13',finding})
