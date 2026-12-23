@@ -39,5 +39,11 @@ export function CaseExplorer({run}){
         <strong>{selected.numberWarning?'Check numbers':selected.change} <ArrowUpRight/></strong>
       </a>
     </div>
+    <a className="answer-glance" href={href+cursor}>
+      {['baseline','candidate'].map((field,i)=><span key={field}>
+        <small>{i?'Candidate':'Baseline'} <b data-pass={i?selected.pass:selected.basePass}>{(i?selected.pass:selected.basePass)?'Pass':'Fail'}</b></small>
+        <strong>{rows[cursor][field]}</strong>
+      </span>)}
+    </a>
   </section>
 }

@@ -5,6 +5,8 @@ import {demo} from './evaluation'
 import {Playground,Samples} from './Playground'
 import './signal.css'
 import './motion.css'
+import '@fontsource/instrument-serif/latin-400-italic.css'
+import './landing.css'
 
 import {Pricing} from './Pricing'
 
@@ -13,7 +15,7 @@ const faq=[
   ['How does a Gemini review work?', 'Open a case and select Review with Gemini. Google receives the prompt, reference and candidate. The verdict explains whether the answer matches your reference and leaves your original score untouched. Avoid sending sensitive data.'],
   ['When do free reviews reset?', 'Each account can request up to five Gemini attempts per day, shared between prompt comparisons and reviews. Neem currently has a shared limit of 100 daily requests. Both reset at midnight UTC. Failed attempts can count toward the limit. Local scoring has no daily limit.'],
   ['Will I be charged for requesting early access?', 'No. Pro and Team are planned subscriptions. The prices are estimates in US dollars. Requesting access only adds you to the list for that plan. We will email you before you decide whether to subscribe.'],
-  ['How do I test my own AI application?', 'Run the same prompts through two versions of your application. Paste their responses and your reference answers into Neem, or import a CSV with prompt, reference, baseline and candidate columns. You can compare up to 100 cases at a time.'],
+  ['How do I test my own AI application?', 'Choose Compare prompts to generate both answers with Gemini. To evaluate your own application, run the same questions through both versions. Paste their responses and your reference answers into Neem, or import a CSV with prompt, reference, baseline and candidate columns. You can compare up to 100 cases at a time.'],
   ['Can I try Neem without an API key?', 'Yes. Open the demo to explore a sample evaluation, or start a new one with your own responses. The AI similarity check downloads a small model and runs in your browser.'],
   ['Can Neem detect hallucinations?', 'A low similarity score can help you find responses worth investigating. A high score can still hide an incorrect date, amount or negation. Verify important claims against a trusted source and record your decision in the report.'],
   ['Where are my evaluations stored?', 'Manual scoring runs in this browser. Prompt comparisons send instructions, questions, answers and references to Google and save results in your account. For manual runs, saving uploads the run to your account and Gemini review sends the selected prompt, reference and candidate to Google. By default, new runs stay in memory until you reload or close the page. Choose Save on device to keep a run in this browser, or download the results as a CSV. You can remove saved runs from History.'],
@@ -90,7 +92,7 @@ function Report({index,select}){
 }
 
 const steps=[
- ['Import','Paste answers or import a CSV. Give each question a reference answer, a baseline and a candidate.'],
+ ['Compare','Write two prompts and add questions with trusted answers. You can also import responses from a CSV.'],
  ['Score','Choose a scoring method. Neem checks both sets of answers against the same reference.'],
  ['Review','Open a regression to see exactly what changed. Ask Gemini for a second opinion or record your own judgment. Export your decisions as CSV.']
 ]
@@ -104,8 +106,8 @@ function Guide({paused}){
  const [,ref,answer,detail]=methods[method]
  return <>
   <section className="block procedure" id="workflow">
-   <div className="cap">How it works <span>From CSV to review</span></div>
-   <div className="manual"><div className="detail-art"><img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 72vw, 35vw" alt="" loading="lazy"/></div><div><h2>From prompt<br/>to proof.</h2>
+   <div className="cap">How it works <span>From prompts to review</span></div>
+   <div className="manual"><div className="detail-art"><img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 72vw, 35vw" alt="" loading="lazy"/></div><div><h2>One question.<br/>Two answers.</h2>
    {steps.map(([title,body],i)=><div className="step" key={title}><code>0{i+1}</code><h3>{title}</h3><p>{body}</p></div>)}
    <a className="launch" href="#new/demo">Open sample in editor <ArrowUpRight/></a></div></div>
   </section>
@@ -139,7 +141,7 @@ export default function Home(){
    <header>
     <a className="identity" href="#top" aria-label="Neem home"><Logo/>Neem</a>
     <nav className={menu?'expanded':''} onClick={close} aria-label="Main">
-      <a href="#report">Demo</a><a href="#workflow">How it works</a><a href="#checks">Scoring</a><a href="#lab">Playground</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#guide">Guide ↗</a>
+      <a href="#report">Demo</a><a href="#workflow">How it works</a><a href="#checks">Scoring</a><a href="#lab">Playground</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#history">Workspace ↗</a>
     </nav>
     <button className="log-button" aria-label="Eval.log" aria-expanded={open} onClick={()=>{show(!open);toggle(false)}}>{open?<X/>:<Scan/>}<span>Eval.log</span></button>
     <a className="login" href="/login">Log in</a>

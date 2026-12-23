@@ -36,7 +36,7 @@
 }
 
 .board .neem-cloud.archive{background:transparent;padding:0;margin:1.6em 0 3em}
-.board .archive .identity{background:#d9f7e9;padding:1.3em 1.6em;margin-bottom:2em}
+.board .archive .owner-panel{background:#d9f7e9;padding:1.3em 1.6em;margin-bottom:2em}
 .board .archive .set-line{padding:1.2em 1.5em;background:#fff}
 .board .archive .set-line b{font-size:1.1em}
 .board .archive>h2{margin-top:1.7em}

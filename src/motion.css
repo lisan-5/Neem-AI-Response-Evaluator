@@ -90,10 +90,9 @@
  .lab .cap{font-size:11px}
 }
 @media(max-width:370px){.telemetry{font-size:10px}.scenarios{gap:11px}.scenarios button{font-size:15px}}
-.hero-paths,.report-actions,.report-actions>a{display:flex;align-items:center;gap:1.6vw}
+.report-actions,.report-actions>a{display:flex;align-items:center;gap:1.6vw}
 .report-actions{flex-wrap:wrap;margin-top:36px;gap:20px 32px}
 .signal .report-actions .launch{margin:0}
 .report-actions>a{gap:10px;letter-spacing:-.02em}
 .report-actions>a:last-child:hover{color:var(--acid)}
 @media(max-width:1180px){.signal header nav{gap:1.6vw}}
-@media(max-width:700px){.hero-paths a:last-child{display:none}}

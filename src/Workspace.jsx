@@ -8,6 +8,7 @@ import {Dashboard,Shell} from './Dashboard'
 import {download} from './ui'
 import './dashboard.css'
 import './workspace.css'
+import './overview.css'
 
 const sample=[
   {prompt:'How can I get a copy of my receipt?',reference:'Download your receipt from the billing page.',baseline:'Go to your billing page to download the receipt.',candidate:'Please call the local store for help.'},

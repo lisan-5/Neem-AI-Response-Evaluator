@@ -88,13 +88,16 @@ function Archive({account,restore}){
     finally{wait(false)}
   }
   return <section className="neem-cloud archive">
-    <div className="identity"><div className="row"><b><Cloud size={18}/> {user.email}</b><button className="lite" onClick={async()=>{
+    <div className="owner-panel"><div className="row"><b><Cloud size={18}/> {user.email}</b><button className="lite" onClick={async()=>{
       const {error}=await db.auth.signOut({scope:'local'})
       if(error)set('Sign out failed. Try again.')
       else location.reload()
     }}>Sign out</button></div>
     <Usage account={account}/>
     <div className="tools"><a href="/forgot-password" className="text-link">Reset password</a><a href="#pricing" className="text-link">Plans and early access</a></div></div>
+    <div className="workspace-totals">
+      {[[projects.length,'project'],[sets.length,'saved set'],[items.length,'cloud run']].map(([count,label])=><span key={label}><strong>{count}</strong>{label}{count===1?'':'s'}</span>)}
+    </div>
     <div className="row"><h2>Projects</h2><select aria-label="Filter by project" value={project} onChange={e=>choose(e.target.value)}><option value="">All projects</option>{projects.map(p=><option key={p}>{p}</option>)}</select></div>
     {problem&&<p role="alert">{problem}</p>}
     {sets.length===0&&<p>Choose Compare prompts and save a test set to start a project.</p>}
@@ -126,7 +129,12 @@ function Archive({account,restore}){
 export function CloudHistory({restore}){
   const account=useAccount()
   if(!configured)return null
-  return account?<Archive key={account.user.id} account={account} restore={restore}/>:<div className="neem-cloud"><b>Keep your runs across devices</b><p>Log in to open your cloud history or create a free account.</p><div className="tools"><a className="dark" href="/login">Log in</a><a className="lite" href="/signup">Create account</a></div></div>
+  return account?<Archive key={account.user.id} account={account} restore={restore}/>:<div className="guest-space">
+    <img src="/echo-640.webp" alt=""/>
+    <h2>Keep your tests together.</h2>
+    <p>Sign in to save prompts, compare runs and pick up where you left off on another device.</p>
+    <div className="tools"><a className="dark" href="/login">Log in</a><a className="lite" href="/signup">Create account</a></div>
+  </div>
 }
 
 export function CloudSave({run}){

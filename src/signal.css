@@ -19,7 +19,7 @@
 .signal{--night:#06191a;--paper:#bff8e5;--acid:#63ff96;--mono:'Courier New',monospace;--bar:clamp(74px,6.4vw,108px);--edge:3.5vw;background:var(--paper);color:var(--night);letter-spacing:-.035em}
 .signal :focus-visible{outline:3px solid #6268fc;outline-offset:3px}
 .signal section{scroll-margin-top:var(--bar)}
-.signal header,.signal header a,.signal header nav,.signal header button,.trace button,.trace-head,.switcher,.legend-left a,.legend-right button,.launch,.cap,.strip,.strip>*,.signal summary,.signal footer,.signal footer a,.chooser button,.step{display:flex;align-items:center}
+.signal header,.signal header a,.signal header nav,.signal header button,.trace button,.trace-head,.switcher,.legend-right button,.launch,.cap,.strip,.strip>*,.signal summary,.signal footer,.signal footer a,.chooser button,.step{display:flex;align-items:center}
 .signal header{position:sticky;top:0;height:var(--bar);z-index:10;padding:0 var(--edge);gap:2.3vw;font-size:clamp(14px,1.05vw,20px);font-weight:520;background:var(--paper)}
 .identity{font-size:clamp(27px,2.15vw,43px);font-weight:690;letter-spacing:-.07em;gap:7px}
 .signal header nav{gap:2.4vw;margin:auto}
@@ -32,13 +32,7 @@
 .switcher button:first-of-type{margin-left:auto}
 .intro{background:radial-gradient(ellipse 55% 63% at 48% 48%,#49ff97 0%,#85ffc0 46%,transparent 90%);height:calc(100svh - var(--bar) - clamp(52px,7svh,80px));min-height:530px;position:relative;overflow:clip;isolation:isolate}
 .exhibit{position:absolute;inset:0 0 12%}
-.exhibit h1{position:absolute;inset:32% var(--edge) auto;height:min(24vw,44vh);line-height:0}
-.exhibit h1 svg{width:100%;height:100%}
 @media(min-width:701px){
- .exhibit h1 svg path:nth-child(1){transform:scaleX(.76)}
- .exhibit h1 svg path:nth-child(2){transform:translateX(186px) scaleX(.76)}
- .exhibit h1 svg path:nth-child(3){transform:translateX(657px) scaleX(.76)}
- .exhibit h1 svg path:nth-child(4){transform-origin:right;transform:scaleX(.55)}
  .specimen{max-width:35vw}
 }
 .specimen{position:absolute;top:50%;left:50%;width:min(37vw,58svh);aspect-ratio:982/1086;transform:translate(-50%,-50%);--x:50%;--y:50%}
@@ -46,13 +40,8 @@
 .negative{position:absolute;inset:0;background:var(--portrait) center/contain no-repeat;filter:invert(1) grayscale(1) contrast(1.55);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .28s}
 @media(hover:hover){.specimen:hover .negative{clip-path:circle(15% at var(--x) var(--y))}}
 .specimen.scanning .negative{clip-path:circle(160% at var(--x) var(--y))}
-.legend-left,.legend-right,.descend{position:absolute;bottom:clamp(30px,5vh,68px)}
-.legend-left{left:var(--edge)}
-.legend-left p{font-size:clamp(22px,2vw,42px);font-weight:530;line-height:1.06;letter-spacing:-.05em}
-.legend-left a,.legend-right button{gap:7px;font-size:clamp(14px,1.05vw,20px);font-weight:550}
-.legend-left a{margin-top:16px;width:fit-content}
-.descend{left:50%;transform:translateX(-50%);padding:4px 12px}
-.descend:hover svg{transform:translateY(6px)}
+.legend-right{position:absolute;bottom:clamp(30px,5vh,68px)}
+.legend-right button{gap:7px;font-size:clamp(14px,1.05vw,20px);font-weight:550}
 .legend-right{right:var(--edge);text-align:right}
 .legend-right button{margin-left:auto;min-height:44px}
 .legend-right span,.cap,.strip small,.chooser small,.signal .kicker,.step code{font:600 clamp(12px,.95vw,17px) var(--mono);letter-spacing:-.025em}
@@ -133,7 +122,6 @@
  #faq{display:block}
  #faq h2{margin-bottom:30px}
  .specimen{width:min(45vw,55svh)}
- .exhibit h1{top:38%}
 }
 @media(max-width:700px){
  .signal{--edge:5vw;--bar:68px}
@@ -143,14 +131,10 @@
  .log-button{width:32px;justify-content:center}
  .log-button span{display:none}
  .exhibit{bottom:23%}
- .exhibit h1{top:15%;height:31%}
  .specimen{width:min(72vw,39svh);top:68%}
- .legend-left{bottom:42px}
- .legend-left p{font-size:clamp(19px,5.55vw,31px)}
  .legend-right{bottom:30px}
  .legend-right span{display:none}
- .legend-left a,.legend-right button{font-size:14px}
- .descend{display:none}
+ .legend-right button{font-size:14px}
  .signal h2{margin:36px 0}
  .flow{font-size:12px;gap:10px}
  .flow b{font-size:6.5vw}
@@ -179,13 +163,13 @@
 .specimen img{filter:drop-shadow(1vw 2.6vw 1.4vw #003f2b38);opacity:var(--photo,1)}
 .specimen canvas{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none}
 .specimen[data-sampled].scanning .negative{display:none}
-.signal header,.signal header .start,.intro,.exhibit h1,.legend-right span{transition:color .65s,background-color .65s}
+.signal header,.signal header .start,.intro{transition:color .65s,background-color .65s}
 .intro:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#034134,#031414 77%);opacity:0;transition:opacity .65s}
 .spectral:before{opacity:1}
 .spectral,.signal:has(.spectral) header{color:var(--acid)}
 .signal:has(.spectral) header,.signal:has(.spectral) nav.expanded{background:#031414}
 .signal:has(.spectral) header .start{background:var(--acid);color:var(--night)}
-.spectral h1{color:#0a503f}
+.spectral h1{color:var(--paper)}
 .spectral .legend-right span{color:#a1dcca}
 .specimen canvas[width="1"]{display:none}
 .currents{position:absolute;inset:0;height:100%;width:100%;stroke:#007957;stroke-width:.65;opacity:.27;pointer-events:none;mask-image:linear-gradient(transparent,#000 22%,#000 74%,transparent 93%)}
@@ -196,10 +180,6 @@
 @media(prefers-reduced-motion:no-preference){
  .currents{animation:ripple 11s ease-in-out infinite alternate}
  .filament{animation:coil 16s ease-in-out infinite alternate}
- .exhibit h1 svg path{animation:unfold .95s cubic-bezier(.19,1,.22,1) backwards}
- .exhibit h1 svg path:nth-child(2){animation-delay:.07s}
- .exhibit h1 svg path:nth-child(3){animation-delay:.14s}
- .exhibit h1 svg path:nth-child(4){animation-delay:.21s}
  .trace{animation:openLog .35s cubic-bezier(.22,.84,.26,1)}
  .chooser>div+div{animation:appear .4s ease-out}
 }
@@ -208,12 +188,11 @@
 @keyframes unfold{from{translate:0 245px}to{translate:0 0}}
 @keyframes openLog{from{transform:translateX(100%)}to{transform:none}}
 .signal.paused .intro:before,.signal.paused *{animation-play-state:paused!important;transition:none!important}
-.signal.paused .exhibit h1 svg path{animation:none}
 @media(max-width:700px){
  .legend-right{bottom:30px}
  .view-tools{gap:0}
  .legend-right .motion{width:36px}
- .legend-left a,.legend-right button{font-size:13px}
+ .legend-right button{font-size:13px}
  .currents{opacity:.21}
 }
 @media(prefers-reduced-motion:reduce){

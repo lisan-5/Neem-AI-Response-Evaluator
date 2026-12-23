@@ -1,6 +1,6 @@
 import {SecondOpinion,CloudSave} from './Cloud'
 import React, {useState} from 'react'
-import { LayoutGrid, Plus, ListChecks, History, BookOpen, Download, ArrowUpRight, ChevronRight, ChevronLeft, ArrowDownRight, Save, SquarePen, CircleCheck, FlaskConical, PanelLeft, ChartNoAxesCombined, Search, ChevronDown, GitCompareArrows, CircleAlert, Expand, X } from 'lucide-react'
+import { LayoutGrid, Plus, ListChecks, History, BookOpen, Download, ArrowUpRight, ChevronRight, ChevronLeft, Save, SquarePen, CircleCheck, FlaskConical, PanelLeft, Search, ChevronDown, GitCompareArrows, CircleAlert, Expand, X } from 'lucide-react'
 import { methods, resultsCSV } from './evaluation'
 import { Brand, download } from './ui'
 import { CaseExplorer } from './CaseExplorer'
@@ -85,18 +85,23 @@ function Metrics({run}){
     return 'var(--c'+i+') '+start+'% '+offset+'%'
   })
   return <>
-    <div className="metrics">
-      {[
-        [ListChecks,'Test cases',n,'All'],
-        [ChartNoAxesCombined,'Pass rate',percent(passed,n),'Passed'],
-        [ArrowUpRight,'Improvements',values[1],'Improved'],
-        [ArrowDownRight,'Regressions',values[2],'Regressed']
-      ].map(([Icon,label,value,filter],i)=><a className="card" href={root+'/'+filter} key={label}>
-          <span><Icon/>{label}</span><strong>{value}</strong>
-          {i===1&&<small className={passed<before?'loss':''}>{passed>before?'+':''}{Number(((passed-before)*100/n).toFixed(1))} pp</small>}
-      </a>)}
+    <div className="run-summary">
+      <section className="verdict">
+        <a className="rate" href={root+'/Passed'}>
+          <span>Candidate pass rate <ArrowUpRight/></span>
+          <strong>{percent(passed,n)}</strong>
+          <small>{passed>before?'+':''}{Number(((passed-before)*100/n).toFixed(1))} pp</small>
+        </a>
+        {[[before,'Baseline'],[passed,'Candidate']].map(([count,label])=><div className="score-bar" key={label}>
+          <span>{label}</span><i><i style={{width:percent(count,n)}}/></i><b>{count}/{n}</b>
+        </div>)}
+        <div className="counts">
+          {[[n,'Test cases','All'],[values[1],'Improvements','Improved'],[values[2],'Regressions','Regressed']].map(([value,label,filter])=>
+            <a key={filter} href={root+'/'+filter}><strong>{value}</strong><span>{label}</span></a>)}
+        </div>
+      </section>
+      <CaseExplorer run={run} key={id}/>
     </div>
-    <CaseExplorer run={run} key={id}/>
     <div className="graphs">
       <Chart results={results}/>
       <div className="card distribution">

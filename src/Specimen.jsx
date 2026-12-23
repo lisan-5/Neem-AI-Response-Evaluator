@@ -1,5 +1,6 @@
 ﻿import React,{useRef,useState} from 'react'
-import {ArrowDown,ArrowUpRight,ScanLine,Pause,Play} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,ChevronLeft,ChevronRight,ScanLine,Pause,Play} from 'lucide-react'
+import {demo} from './evaluation'
 import {useDust} from './useDust'
 
 export {Mark as Logo} from './ui'
@@ -13,6 +14,25 @@ const Currents=React.memo(function Currents(){
    </g>)}
  </svg>
 })
+
+function ExampleLine(){
+ const [position,move]=useState(0)
+ const examples=[16,0,4,2,6]
+ const index=examples[position]
+ const row=demo.rows[index],result=demo.results[index]
+ return <div className="sample-line">
+   <div className="sample-control">
+     <button aria-label="Previous example" onClick={()=>move((position+examples.length-1)%examples.length)}><ChevronLeft size={18}/></button>
+     <span>Demo {String(position+1).padStart(2,'0')} / {String(examples.length).padStart(2,'0')}</span>
+     <button aria-label="Next example" onClick={()=>move((position+1)%examples.length)}><ChevronRight size={18}/></button>
+   </div>
+   <a href={'#demo/cases/'+index} aria-live="polite">
+     <span>{row.prompt}</span>
+     <span className="example-pair"><span>{row.baseline}</span><ArrowRight size={19}/><strong>{row.candidate}</strong></span>
+     <span className={result.pass?'gain':'risk'}>{result.change}<ArrowUpRight size={17}/></span>
+   </a>
+ </div>
+}
 
 export function Specimen({paused,onPause}){
  const [scan,set]=useState(false)
@@ -32,35 +52,33 @@ export function Specimen({paused,onPause}){
       <ellipse className="beam" cx="500" cy="275" rx="435" ry={90+i*14} pathLength="1"/>
     </g>)}
    </svg>
-   <h1 aria-label="Neem, AI response evaluation">
-    <svg viewBox="0 0 1000 245" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
-     <path d="M0 245V0H72L167 142V0H232V245H166L65 94V245Z"/>
-     {[244,462].map(x=><path key={x} transform={'translate('+x+')'} d="M0 0H206V55H69V94H195V147H69V190H206V245H0Z"/>)}
-     <path d="M680 245V0H784L840 152L896 0H1000V245H933V88L876 245H804L747 88V245Z"/>
-    </svg>
-   </h1>
+   <svg className="dial" viewBox="-250 -250 500 500" aria-hidden="true">
+     <circle r="234" strokeDasharray="0.8 5.326" strokeWidth="7"/>
+     <circle r="234" strokeDasharray="1 121.52" strokeWidth="19"/>
+     <circle r="212" strokeWidth=".45"/>
+   </svg>
    <div ref={stage} className={'specimen'+(scan?' scanning':'')} onPointerMove={inspect}>
-     <img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 72vw, 35vw" alt="Echo, twin profiles in emerald glass with a neem sprig at the temple" width="982" height="1086" fetchPriority="high"/>
+     <img src="/echo-640.webp" srcSet="/echo-640.webp 640w, /echo-982.webp 982w" sizes="(max-width: 700px) 70vw, 40vw" alt="Echo, twin profiles in emerald glass with a neem sprig at the temple" width="982" height="1086" fetchPriority="high"/>
      <div className="sweep" aria-hidden="true"/>
      <div className="negative" aria-hidden="true"/>
      <canvas aria-hidden="true" width="1" height="1"/>
    </div>
-  </div>
-  <div className="telemetry" aria-hidden="true">
-   <span>AI response testing</span>
-   <span><i/> Browser mode</span>
-  </div>
-  <div className="legend-left">
-   <p>Compare AI responses.<br/>Catch what changed.</p>
-   <div className="hero-paths"><a href="#new">Start evaluating <ArrowUpRight size={17}/></a><a href="#lab">Try a prompt <ArrowDown size={16}/></a></div>
-  </div>
-  <a className="descend" href="#report" aria-label="Scroll to evaluation results"><ArrowDown size={32} strokeWidth={1.4}/></a>
-  <div className="legend-right">
+   <div className="legend-right">
    <div className="view-tools">
     <button className="motion" aria-label={paused?'Play motion':'Pause motion'} onClick={onPause}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
     <button aria-pressed={scan} onClick={()=>set(!scan)}><ScanLine size={18}/>{scan?'Original view':'X-ray view'}</button>
    </div>
-   <span>Fig. 01 / Echo</span>
+   </div>
   </div>
+  <div className="intro-copy">
+   <div className="eyeline"><span/>AI response testing</div>
+   <h1>Did your <span>prompt get </span><em>better?</em></h1>
+   <p>Run two prompts on the same questions. See which answers improved and where the facts changed.</p>
+   <div className="intro-actions">
+     <a href="#compare">Compare prompts <ArrowUpRight size={20}/></a>
+     <a href="#new">Import answers <ArrowRight size={18}/></a>
+   </div>
+  </div>
+  <ExampleLine/>
  </section>
 }
