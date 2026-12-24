@@ -28,8 +28,6 @@ dialog.cinema{position:fixed;inset:0;margin:auto;width:100%;height:100dvh;max-wi
  .film-trigger img,.film-poster img{transition:transform .55s cubic-bezier(.2,.7,.3,1)}
  .film-trigger:hover img{transform:scale(1.15)}
  .film-poster:hover img{transform:scale(1.025)}
- .cinema[open] .screen{animation:film-in .3s ease-out}
- @keyframes film-in{from{opacity:0;transform:translateY(12px)}}
 }
 @media(max-width:760px){
  .intro .film-trigger{top:7px;gap:8px;font-size:13px}

@@ -6,7 +6,7 @@ import sharp from 'sharp'
 const server=process.env.NEEM_URL?null:await preview({preview:{host:'127.0.0.1',port:4321}})
 const browser=await chromium.launch({channel:'chrome'})
 try{
-  const page=await browser.newPage({reducedMotion:'reduce'})
+  const page=await browser.newPage({reducedMotion:'no-preference'})
   page.setDefaultTimeout(60000)
   const errors=[],requests=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -24,9 +24,23 @@ try{
     await sharp(await page.screenshot()).resize(Math.min(width,850)).toFile('qa-results/film-home'+width+'.png')
   }
   assert.equal(requests.length,0)
+  async function checkPicture(){
+    const screen=film.locator('.screen')
+    await page.waitForTimeout(500)
+    const opacity=await screen.evaluate(el=>Number(getComputedStyle(el).opacity))
+    assert.equal(opacity,1,'The playing film must be visible')
+    const frame=async()=>sharp(await film.locator('video').screenshot()).resize(64,36).removeAlpha().raw().toBuffer()
+    const first=await frame()
+    await page.waitForTimeout(900)
+    const next=await frame()
+    const middle=first.subarray(64*3*6,64*3*27)
+    assert.ok(middle.some(v=>v>100),'Picture is dark')
+    assert.ok(middle.some((v,i)=>Math.abs(v-next[i+64*3*6])>40),'Picture is frozen')
+  }
   await trigger.click()
   await film.waitFor()
   await page.waitForFunction(()=>document.querySelector('.cinema video').currentTime>0)
+  await checkPicture()
   const info=await film.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration])
   console.log('Playing',info)
   assert.deepEqual(info.slice(0,2),[1920,1080])
@@ -34,6 +48,7 @@ try{
   await page.keyboard.press('Escape')
   await page.waitForFunction(()=>!document.querySelector('.cinema video').hasAttribute('src'))
   assert.ok(await trigger.evaluate(el=>document.activeElement===el))
+  await page.emulateMedia({reducedMotion:'reduce'})
   await page.setViewportSize({width:1360,height:880})
   const poster=page.locator('.film-poster')
   await poster.scrollIntoViewIfNeeded()
@@ -41,6 +56,7 @@ try{
   await sharp(await poster.screenshot()).resize(780).toFile('qa-results/film-poster.png')
   await poster.click()
   await page.waitForFunction(()=>document.querySelector('.cinema video').currentTime>0)
+  await checkPicture()
   await sharp(await page.screenshot()).resize(780).toFile('qa-results/film-player.png')
   await film.getByLabel('Close film').click()
   await film.waitFor({state:'hidden'})
