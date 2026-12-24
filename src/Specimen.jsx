@@ -34,7 +34,7 @@ function ExampleLine(){
  </div>
 }
 
-export function Specimen({paused,onPause}){
+export function Specimen({paused,onPause,watch}){
  const [scan,set]=useState(false)
  const stage=useRef(null)
  useDust(stage,scan,paused)
@@ -45,7 +45,10 @@ export function Specimen({paused,onPause}){
  }
  return <section id="top" className={'intro'+(scan?' spectral':'')}>
   <Currents/>
-   <div className="eyeline"><span/>AI response testing</div>
+   <button className="film-trigger" type="button" aria-haspopup="dialog" onClick={watch}>
+     <i><img src="/neem-preview.webp" alt="" width="256" height="144"/><Play size={14} fill="currentColor"/></i>
+     <span>Watch film<small>00:48</small></span>
+   </button>
   <div className="exhibit">
    <svg className="trajectory" viewBox="0 0 1000 550" aria-hidden="true">
     {[0,1,2].map(i=><g key={i} transform={'rotate('+(-22+i*21)+' 500 275)'}>

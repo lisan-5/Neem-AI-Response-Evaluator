@@ -1,5 +1,6 @@
-import React,{useEffect,useState} from 'react'
+import React,{useEffect,useState,useRef} from 'react'
 import {ArrowUpRight,ArrowDown,ArrowRight,ChevronLeft,ChevronRight,Plus,X,Scan,Play,Menu} from 'lucide-react'
+import {Film,FilmPoster} from './Film'
 import {Specimen,Logo} from './Specimen'
 import {demo} from './evaluation'
 import {Playground,Samples} from './Playground'
@@ -128,6 +129,16 @@ function Guide({paused}){
 
 export default function Home(){
  const [paused,pause]=useState(false)
+ const [watching,setWatching]=useState(false)
+ const player=useRef(null)
+ function watch(){
+   const dialog=player.current
+   dialog.showModal()
+   setWatching(true)
+   const video=dialog.querySelector('video')
+   video.src='/neem-film.mp4'
+   video.play().catch(()=>{})
+ }
  const [index,select]=useState(16),[menu,toggle]=useState(false),[open,show]=useState(false)
  const close=()=>{toggle(false);show(false)}
  useEffect(()=>{
@@ -136,7 +147,7 @@ export default function Home(){
    window.addEventListener('hashchange',close)
    return ()=>{window.removeEventListener('keydown',escape);window.removeEventListener('hashchange',close)}
  },[])
- return <div className={paused?'signal paused':'signal'}>
+ return <div className={paused||watching?'signal paused':'signal'}>
    <header>
     <a className="identity" href="#top" aria-label="Neem home"><Logo/>Neem</a>
     <nav className={menu?'expanded':''} onClick={close} aria-label="Main">
@@ -148,8 +159,10 @@ export default function Home(){
     <button className="toggle" aria-label="Navigation menu" aria-expanded={menu} onClick={()=>{toggle(!menu);show(false)}}>{menu?<X/>:<Menu/>}</button>
    </header>
    {open&&<Console index={index} select={select}/>}
-   <main onClick={close}><Specimen paused={paused} onPause={()=>pause(!paused)}/><Report index={index} select={select}/><Guide paused={paused}/></main>
+   <main onClick={close}><Specimen watch={watch} paused={paused||watching} onPause={()=>pause(!paused)}/>
+    <FilmPoster watch={watch}/><Report index={index} select={select}/><Guide paused={paused}/></main>
    <a className="closing" href="#top" aria-label="Back to top">Neem<ArrowUpRight strokeWidth={1.5}/></a>
+   <Film player={player} onClose={()=>setWatching(false)}/>
    <footer><a href="#top"><Logo/>Neem ↑</a><a href="#samples">Sample files</a><a href="#history">My workspace</a><a href="#guide">Guide</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a><a href="/signup">Create account</a>
      <div className="creator" id="contact">
        <span>Built by Lisanegebriel Abay <a href="https://github.com/lisan-5">@lisan-5 on GitHub</a></span>
